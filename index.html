@@ -287,6 +287,21 @@ footer h4{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(
 
 
 
+
+/* avvisi lampeggianti (molto impegnati / chiuso) */
+@keyframes blinkWarn{0%,100%{box-shadow:0 0 0 0 rgba(240,160,32,0);border-color:rgba(240,160,32,.45)}50%{box-shadow:0 0 0 6px rgba(240,160,32,.28),0 0 28px rgba(240,160,32,.45);border-color:rgba(240,160,32,1)}}
+@keyframes blinkClose{0%,100%{box-shadow:0 0 0 0 rgba(255,90,79,0);border-color:rgba(255,90,79,.45)}50%{box-shadow:0 0 0 6px rgba(255,90,79,.25),0 0 28px rgba(255,90,79,.45);border-color:rgba(255,90,79,1)}}
+@keyframes blinkBar{0%,100%{filter:brightness(1)}50%{filter:brightness(1.45)}}
+@keyframes blinkTxt{0%,100%{opacity:1}50%{opacity:.55}}
+#statusBar.on{animation:blinkBar 1.4s ease-in-out infinite}
+#statusBar.on #sbText b{animation:blinkTxt 1.4s ease-in-out infinite}
+.busybox.on{animation:fade .6s,blinkWarn 1.4s ease-in-out .6s infinite}
+.busybox.on.chiuso{animation:fade .6s,blinkClose 1.4s ease-in-out .6s infinite}
+.busybox.on b{animation:blinkTxt 1.4s ease-in-out infinite}
+.pill.impegnati{animation:blinkWarn 1.4s ease-in-out infinite}
+.pill.chiuso{animation:blinkClose 1.4s ease-in-out infinite}
+#busyToast.on{animation:blinkWarn 1.4s ease-in-out .8s infinite}
+#busyToast.on.chiuso{animation:blinkClose 1.4s ease-in-out .8s infinite}
 /* faq */
 .faq{display:grid;gap:10px;max-width:860px}
 .faq details{border:1px solid var(--line);border-radius:var(--r);background:var(--ink2);padding:0 22px;transition:border-color .3s}
