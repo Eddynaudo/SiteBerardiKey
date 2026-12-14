@@ -383,6 +383,9 @@ function burst(x=innerWidth/2,y=innerHeight/2){const c=$("#fx"),g=c.getContext("
 function countUp(el){const to=+el.dataset.n,t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/900);el.textContent=Math.round(to*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)})(t0)}
 async function api(action,body={}){const {data:{session}}=await sb.auth.getSession();const r=await fetch(SB_URL+"/functions/v1/bk-api",{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+(session?.access_token||SB_KEY),"Content-Type":"application/json"},body:JSON.stringify({action,...body})});const d=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(d.error||"ERRORE"),{code:d.error});return d}
 
+/* ---------- avviso in tempo reale ai visitatori del sito ---------- */
+const pubCh=sb.channel("bk-stato");pubCh.subscribe();
+function avvisaSito(){try{pubCh.send({type:"broadcast",event:"stato",payload:{t:Date.now()}})}catch(e){}}
 /* ---------- tema chiaro/scuro ---------- */
 const isDark=()=>document.documentElement.dataset.theme==="dark";
 function toggleTheme(){const d=document.documentElement;if(isDark())delete d.dataset.theme;else d.dataset.theme="dark";try{localStorage.bkAdminTheme=isDark()?"dark":"light"}catch(e){}document.querySelector('meta[name=theme-color]').content=isDark()?"#14120f":"#f8f5ef"}
@@ -507,7 +510,7 @@ function bindStato(){
  $("#stFino").onchange=e=>{draft.fino=e.target.value?new Date(e.target.value).toISOString():null};
  $$(".presets button").forEach(b=>b.onclick=()=>{$("#stMsg").value=b.dataset.p;draft.messaggio=b.dataset.p;if(b.textContent==="Ferie"){draft.modo="chiuso";$$("#stModo button").forEach(x=>x.classList.toggle("on",x.dataset.v==="chiuso"))}else if(draft.modo==="normale"){draft.modo="impegnati";$$("#stModo button").forEach(x=>x.classList.toggle("on",x.dataset.v==="impegnati"))}prev()});
  $("#stSave").onclick=()=>saveStato(draft,"✅ Stato pubblicato sul sito")}
-async function saveStato(v,msg){const {error}=await sb.from("bk_settings").upsert({name:"stato",value:v,updated_at:new Date().toISOString()});if(error)return toast("Errore nel salvataggio: riprova","bad");S.stato=v;toast(msg,"gold");if(v.modo!=="normale"){const r=$("#bigSw")?.getBoundingClientRect();r&&burst(r.left+r.width/2,r.top+r.height/2)}render()}
+async function saveStato(v,msg){const {error}=await sb.from("bk_settings").upsert({name:"stato",value:v,updated_at:new Date().toISOString()});if(error)return toast("Errore nel salvataggio: riprova","bad");S.stato=v;avvisaSito();toast(msg,"gold");if(v.modo!=="normale"){const r=$("#bigSw")?.getBoundingClientRect();r&&burst(r.left+r.width/2,r.top+r.height/2)}render()}
 
 /* ---------- RICHIESTE ---------- */
 const empty=(t,s)=>`<div class="empty">${I(IC.key)}<b>${t}</b><br><span style="font-size:14px">${s}</span></div>`;
@@ -711,7 +714,7 @@ bind.impostazioni=async()=>{
   if(!await bioAvailable())return toast("Questo dispositivo non supporta Face ID / impronta dal browser","bad");
   try{await bioRegister(S.me.username);sw.classList.add("on");$("#bState").textContent="Attivo: sblocchi l'app con il viso o il dito";sessionStorage.setItem("bk_unlocked","1");toast("🔐 Face ID / impronta attivato","gold");burst()}catch(e){toast("Attivazione annullata","bad")}};
  $("#pwBtn").onclick=changePw;$("#unBtn").onclick=changeUser;
- $("#orSave").onclick=async()=>{const v={testo:$("#orTxt").value.trim()};const {error}=await sb.from("bk_settings").upsert({name:"orari",value:v,updated_at:new Date().toISOString()});if(error)return toast("Errore: riprova","bad");S.orari=v;toast("Orari aggiornati sul sito ✓","gold")};
+ $("#orSave").onclick=async()=>{const v={testo:$("#orTxt").value.trim()};const {error}=await sb.from("bk_settings").upsert({name:"orari",value:v,updated_at:new Date().toISOString()});if(error)return toast("Errore: riprova","bad");avvisaSito();S.orari=v;toast("Orari aggiornati sul sito ✓","gold")};
  $("#outBtn").onclick=async()=>{if(!confirm("Vuoi uscire?"))return;const s=await reg?.pushManager.getSubscription();if(s)await sb.from("bk_push_subs").delete().eq("endpoint",s.endpoint);await sb.auth.signOut();sessionStorage.removeItem("bk_unlocked");location.hash="";location.reload()};
  $("#instBtn").onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice;deferred=null}else alert(isIOS?"Tocca Condividi (il quadrato con la freccia) e poi «Aggiungi alla schermata Home».":"Apri il menu del browser (⋮) e scegli «Installa app» o «Aggiungi a schermata Home».")};
 };

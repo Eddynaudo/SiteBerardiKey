@@ -72,7 +72,7 @@ h2{font-size:clamp(34px,5vw,58px)}
 .it{font-style:italic;font-weight:500}
 
 /* ---------- banner stato ---------- */
-#statusBar{position:relative;z-index:60;overflow:hidden;max-height:0;transition:max-height .6s var(--ease);background:linear-gradient(90deg,#3a2a08,#5b4209 50%,#3a2a08);color:#fff3d6}
+#statusBar{position:sticky;top:0;z-index:60;overflow:hidden;max-height:0;transition:max-height .6s var(--ease);background:linear-gradient(90deg,#3a2a08,#5b4209 50%,#3a2a08);color:#fff3d6}
 #statusBar.on{max-height:120px}
 #statusBar.chiuso{background:linear-gradient(90deg,#3a0d0b,#6a1410 50%,#3a0d0b)}
 #statusBar .in{display:flex;gap:12px;align-items:center;justify-content:center;padding:11px 20px;font-size:15px;text-align:center}
@@ -82,7 +82,7 @@ h2{font-size:clamp(34px,5vw,58px)}
 @keyframes pulse{70%{box-shadow:0 0 0 10px rgba(240,160,32,0)}100%{box-shadow:0 0 0 0 rgba(240,160,32,0)}}
 
 /* ---------- header ---------- */
-header{position:sticky;top:0;z-index:50;transition:background .4s,backdrop-filter .4s,border-color .4s;border-bottom:1px solid transparent}
+header{position:sticky;top:var(--sbh,0px);z-index:50;transition:background .4s,backdrop-filter .4s,border-color .4s;border-bottom:1px solid transparent}
 header.scrolled{background:var(--hdr);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-color:var(--line)}
 .nav{display:flex;align-items:center;justify-content:space-between;height:78px;gap:20px}
 .nav .logo img{height:44px;width:auto}
@@ -273,6 +273,8 @@ footer h4{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(
 
 /* toast stato + fab */
 #busyToast{position:fixed;right:20px;bottom:20px;z-index:70;max-width:360px;background:var(--ink3);border:1px solid rgba(240,160,32,.5);border-radius:14px;padding:18px 20px 18px 18px;box-shadow:0 30px 60px -20px rgba(0,0,0,.7);transform:translateY(140%);transition:transform .7s var(--ease);display:flex;gap:14px}
+#busyToast:not(.on){opacity:0;visibility:hidden;pointer-events:none}
+#busyToast{transition:transform .7s var(--ease),opacity .5s,visibility .5s}
 #busyToast.on{transform:none}
 #busyToast.chiuso{border-color:rgba(255,90,79,.5)}
 #busyToast .em{font-size:26px;line-height:1}
@@ -335,7 +337,7 @@ footer h4{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(
 @media (max-width:760px){#ck .cb .btn{flex:1;justify-content:center}.mapph{min-height:300px}}
 /* responsive */
 @media (max-width:1020px){.svc{grid-template-columns:repeat(2,1fr)}.hero-grid,.story,.req,.where{grid-template-columns:1fr}.keyart{max-width:420px;order:-1;margin-top:-10px}.where iframe{min-height:320px}#lock .stick{grid-template-columns:1fr;grid-template-rows:auto 1fr;align-content:center;gap:10px}#lock .caps{min-height:220px;order:2}.fgrid{grid-template-columns:1fr 1fr}.fgrid>div:first-child{grid-column:1/-1}}
-@media (max-width:760px){.nav ul,.nav .call{display:none}.burger{display:flex}.fab{display:grid}.row{grid-template-columns:1fr}.svc{grid-template-columns:1fr}.card{min-height:0}.hero{padding-top:10px}.hero .facts{gap:24px}.keyart{max-width:300px}.vals{grid-template-columns:1fr}#busyToast{display:none}#statusBar a{display:none}#statusBar .in{font-size:13.5px;padding:9px 14px}#lock .stick{display:flex;flex-direction:column;justify-content:center;gap:28px;padding-top:70px}#lockSvg{order:1;width:100%}#lock .caps{order:2;min-height:250px;width:100%}#lock .caps{min-height:250px}.scrollhint{display:none}.nav .logo img{height:36px}}
+@media (max-width:760px){.nav ul,.nav .call{display:none}.burger{display:flex}.fab{display:grid}.row{grid-template-columns:1fr}.svc{grid-template-columns:1fr}.card{min-height:0}.hero{padding-top:10px}.hero .facts{gap:24px}.keyart{max-width:300px}.vals{grid-template-columns:1fr}#busyToast{left:12px;right:12px;bottom:calc(88px + env(safe-area-inset-bottom));max-width:none;padding:14px 16px;gap:10px}#busyToast p{font-size:13.5px}#statusBar a{display:none}#statusBar .in{font-size:13.5px;padding:9px 14px}#lock .stick{display:flex;flex-direction:column;justify-content:center;gap:28px;padding-top:70px}#lockSvg{order:1;width:100%}#lock .caps{order:2;min-height:250px;width:100%}#lock .caps{min-height:250px}.scrollhint{display:none}.nav .logo img{height:36px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.rv{opacity:1;transform:none}}
 </style>
 </head>
@@ -665,24 +667,43 @@ let dustC="#b48c10";const setDust=()=>dustC=getComputedStyle(document.documentEl
 let STATO={modo:"normale"};
 const RISP={oggi:"in giornata","24h":"entro 24 ore","48h":"entro 48 ore",settimana:"entro qualche giorno"};
 const fmtD=d=>new Date(d).toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long"});
+let LAST=null;
+function setBarH(){const b=$("#statusBar");document.documentElement.style.setProperty("--sbh",(b.classList.contains("on")?b.offsetHeight:0)+"px")}
+addEventListener("resize",setBarH);
 function applyStato(s,orari){
- STATO=s||{modo:"normale"};const m=STATO.modo;
  if(orari&&orari.testo)$("#orari").textContent=orari.testo;
- const pill=$("#pill");pill.className="pill "+(m!=="normale"?m:"");
- if(m==="normale"){$("#pillTxt").textContent="Centro chiavi a Chiavari · dal 1954";return}
+ STATO=s||{modo:"normale"};const m=STATO.modo||"normale";
+ const key=JSON.stringify([m,STATO.messaggio||"",STATO.risposta||"",STATO.fino||""]);
+ if(key===LAST)return;const live=LAST!==null;LAST=key;
+ const pill=$("#pill"),sb=$("#statusBar"),bb=$("#busyBox"),t=$("#busyToast");
+ pill.className="pill "+(m!=="normale"?m:"");
+ if(m==="normale"){
+  $("#pillTxt").textContent="Centro chiavi a Chiavari · dal 1954";
+  sb.className="";bb.className="busybox";bb.innerHTML="";t.classList.remove("on");
+  $("#doneTxt").textContent="Grazie! Ti ricontattiamo al più presto.";window._bt=null;setTimeout(setBarH,650);return}
  const risp=RISP[STATO.risposta]||"il prima possibile";
  const titolo=m==="chiuso"?"Siamo chiusi"+(STATO.fino?" fino a "+fmtD(STATO.fino):""):"In questo momento siamo molto impegnati";
  const msg=STATO.messaggio||(m==="chiuso"?"Puoi comunque lasciarci la tua richiesta: ti ricontattiamo appena rientriamo.":"Ci scusiamo se non riusciamo a rispondere al telefono o a passare subito da te. Lasciaci la tua richiesta: ti ricontattiamo "+risp+".");
  $("#pillTxt").textContent=m==="chiuso"?"Chiuso · lascia una richiesta":"Molto impegnati · ti richiamiamo noi";
- const sb=$("#statusBar");sb.className="on "+(m==="chiuso"?"chiuso":"");$("#sbText").innerHTML=`<b>${titolo}.</b> ${m==="chiuso"?"Lasciaci una richiesta.":"Ti ricontattiamo "+risp+"."}`;
- const bb=$("#busyBox");bb.className="busybox on "+(m==="chiuso"?"chiuso":"");bb.innerHTML=`<b>${titolo}</b>${esc(msg)}`;
+ sb.className="on "+(m==="chiuso"?"chiuso":"");$("#sbText").innerHTML=`<b>${titolo}.</b> ${m==="chiuso"?"Lasciaci una richiesta.":"Ti ricontattiamo "+risp+"."}`;
+ bb.className="busybox on "+(m==="chiuso"?"chiuso":"");bb.innerHTML=`<b>${titolo}</b>${esc(msg)}`;
  $("#doneTxt").textContent=m==="chiuso"?"Grazie! Ti ricontattiamo appena rientriamo.":"Grazie per la pazienza! Ti ricontattiamo "+risp+".";
- window._bt=()=>{if(sessionStorage.bkToast||!localStorage.getItem("bkConsent")||innerWidth<=760)return;setTimeout(()=>{const t=$("#busyToast");t.className="on "+(m==="chiuso"?"chiuso":"");$("#btT").textContent=titolo;$("#btP").textContent=msg;t.querySelector(".em").textContent=m==="chiuso"?"🔒":"⏳"},2600)};window._bt()
+ setTimeout(setBarH,650);
+ const show=()=>{t.className="on "+(m==="chiuso"?"chiuso":"");$("#btT").textContent=titolo;$("#btP").textContent=msg;t.querySelector(".em").textContent=m==="chiuso"?"🔒":"⏳"};
+ // cambio in diretta mentre il visitatore è sul sito: avviso subito, anche su telefono
+ if(live){sessionStorage.removeItem("bkToast");t.classList.remove("on");setTimeout(show,300);window._bt=null;return}
+ window._bt=()=>{if(sessionStorage.bkToast||!localStorage.getItem("bkConsent")||innerWidth<=760)return;setTimeout(show,2600)};window._bt()
 }
 const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 $("#btX").onclick=()=>{$("#busyToast").classList.remove("on");sessionStorage.bkToast=1};
 $("#busyToast a").onclick=()=>{$("#busyToast").classList.remove("on");sessionStorage.bkToast=1};
-fetch(SB_URL+"/rest/v1/rpc/bk_public",{method:"POST",headers:H,body:"{}"}).then(r=>r.json()).then(d=>{if(d&&d.stato){let s=d.stato;if(s.fino&&new Date(s.fino)<new Date())s={modo:"normale"};applyStato(s,d.orari)}}).catch(()=>{});
+// stato del negozio: al caricamento, in tempo reale (avviso dall'Admin) e controllo ogni 15 secondi
+async function pollStato(){try{const r=await fetch(SB_URL+"/rest/v1/rpc/bk_public",{method:"POST",headers:H,body:"{}",cache:"no-store"});const d=await r.json();if(d&&d.stato){let s=d.stato;if(s.fino&&new Date(s.fino)<new Date())s={modo:"normale"};applyStato(s,d.orari)}}catch(e){}}
+pollStato();
+setInterval(()=>{if(!document.hidden)pollStato()},15000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)pollStato()});
+addEventListener("focus",pollStato);addEventListener("pageshow",e=>{if(e.persisted)pollStato()});
+setTimeout(()=>{import("./admin/supabase.js").then(({createClient})=>{const rt=createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false}});rt.channel("bk-stato").on("broadcast",{event:"stato"},()=>pollStato()).subscribe()}).catch(()=>{})},1200);
 // visite: solo con consenso «statistiche»
 function track(){try{let sid=sessionStorage.bkSid||(sessionStorage.bkSid=Math.random().toString(36).slice(2));fetch(SB_URL+"/rest/v1/rpc/bk_track",{method:"POST",headers:H,body:JSON.stringify({p_path:"/",p_ref:document.referrer.slice(0,200),p_sid:sid,p_device:innerWidth<760?"mobile":"desktop"})}).catch(()=>{})}catch(e){}}
 
