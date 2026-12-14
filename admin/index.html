@@ -5,18 +5,27 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <title>Berardi Key · Admin</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#14120f">
+<meta name="theme-color" content="#f8f5ef">
+<script>try{if(localStorage.bkAdminTheme==="dark")document.documentElement.dataset.theme="dark"}catch(e){}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="../img/favicon.png">
 <link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="BK Admin">
 <link rel="stylesheet" href="../fonts/fonts.css">
 <style>
-:root{--ink:#14120f;--ink2:#1b1814;--ink3:#24201a;--ink4:#2e2920;--line:#38312a;--ivory:#f6f0e4;--ivory2:#e2d8c5;--muted:#9c937f;--gold:#c9a227;--gold2:#e3c255;--gold3:#8f7110;--red:#e10600;--ok:#3fbf6f;--warn:#f0a020;--blue:#5b9cf0;--violet:#a98bf0;
+:root{--ink:#f8f5ef;--ink2:#ffffff;--ink3:#f1ebe0;--ink4:#e9e1d2;--line:#e2d8c6;--ivory:#1d1a15;--ivory2:#4a4236;--muted:#7a7061;--gold:#b48c10;--gold2:#9a780b;--gold3:#c9a95a;--red:#d40500;--ok:#2e9e58;--warn:#d98a0b;--blue:#2f6fd0;--violet:#7a55d6;--err:#c62828;--dafare:#857a68;--knob:#fff;
+--sideb:rgba(255,255,255,.75);--tabb:rgba(255,255,255,.9);--shadow:0 10px 30px -18px rgba(60,40,0,.25);
 --serif:"Playfair Display",Georgia,serif;--sans:"Source Sans 3",system-ui,-apple-system,sans-serif;--ease:cubic-bezier(.2,.8,.2,1);--sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom)}
+html[data-theme="dark"]{--ink:#14120f;--ink2:#1b1814;--ink3:#24201a;--ink4:#2e2920;--line:#38312a;--ivory:#f6f0e4;--ivory2:#e2d8c5;--muted:#9c937f;--gold:#c9a227;--gold2:#e3c255;--gold3:#8f7110;--red:#e10600;--ok:#3fbf6f;--warn:#f0a020;--blue:#5b9cf0;--violet:#a98bf0;--err:#ff8a80;--dafare:#cfc6b4;--knob:#f6f0e4;--sideb:rgba(20,18,15,.6);--tabb:rgba(36,32,26,.88);--shadow:none}
+body{transition:background .4s,color .4s}
+.lg-l{display:none!important}html[data-theme="dark"] .lg-l{display:block!important}html[data-theme="dark"] .lg-d{display:none!important}
+.thmb{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);font-size:14px;font-weight:600;color:var(--ivory2);margin:0 12px 12px}
+.thmb svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8}
+.thmb .moon{display:none}html[data-theme="dark"] .thmb .sun{display:none}html[data-theme="dark"] .thmb .moon{display:block}
+.mthm{display:none}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{font-family:var(--sans);font-size:16px;line-height:1.5;background:var(--ink);color:var(--ivory);-webkit-font-smoothing:antialiased;overscroll-behavior-y:none}
@@ -35,7 +44,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;letter-spacing:-.01em;line-hei
 .btn-gold{background:linear-gradient(135deg,var(--gold2),var(--gold) 55%,var(--gold3));color:#1a1408}
 .btn-ghost{border:1px solid var(--line);background:var(--ink2)}
 .btn-ghost:hover{border-color:var(--gold3)}
-.btn-red{background:rgba(225,6,0,.12);border:1px solid rgba(225,6,0,.4);color:#ff8a80}
+.btn-red{background:rgba(225,6,0,.08);border:1px solid rgba(225,6,0,.35);color:var(--err)}
 .btn-sm{padding:8px 12px;font-size:14px;border-radius:9px}
 .btn svg{width:18px;height:18px;flex:none}
 .rip{position:absolute;border-radius:50%;background:rgba(255,255,255,.35);transform:scale(0);animation:rip .6s ease-out;pointer-events:none}
@@ -58,7 +67,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;letter-spacing:-.01em;line-hei
 .fld input:focus,.fld textarea:focus,.fld select:focus{border-color:var(--gold);box-shadow:0 0 0 4px rgba(201,162,39,.12)}
 .fld .eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);padding:8px;color:var(--muted)}
 .gate .btn{width:100%;padding:15px;margin-top:6px}
-.gate .err{color:#ff8a80;min-height:22px;font-size:14px;margin:6px 0}
+.gate .err{color:var(--err);min-height:22px;font-size:14px;margin:6px 0}
 .bioBtn{display:flex;flex-direction:column;align-items:center;gap:14px;margin:10px auto 22px}
 .bioBtn .fp{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(201,162,39,.4);background:radial-gradient(circle,rgba(201,162,39,.18),transparent 70%);position:relative}
 .bioBtn .fp::after{content:"";position:absolute;inset:-1px;border-radius:50%;border:2px solid var(--gold2);animation:ring 2s infinite}
@@ -67,7 +76,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;letter-spacing:-.01em;line-hei
 
 /* ---------- layout ---------- */
 #app{position:relative;z-index:1;min-height:100%;display:grid;grid-template-columns:250px minmax(0,1fr)}
-.side{position:sticky;top:0;height:100vh;border-right:1px solid var(--line);padding:26px 16px;display:flex;flex-direction:column;gap:6px;background:rgba(20,18,15,.6);backdrop-filter:blur(10px)}
+.side{position:sticky;top:0;height:100vh;border-right:1px solid var(--line);padding:26px 16px;display:flex;flex-direction:column;gap:6px;background:var(--sideb);backdrop-filter:blur(10px)}
 .side .brand{display:flex;align-items:center;gap:10px;padding:0 10px 24px}
 .side .brand img{height:38px;width:auto}
 .nb{position:relative;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;color:var(--ivory2);transition:background .25s,color .25s;font-weight:600;font-size:15px}
@@ -92,12 +101,12 @@ main{padding:28px clamp(16px,3vw,40px) 120px;max-width:1200px;width:100%}
 .tabbar{display:none}
 
 /* ---------- cards ---------- */
-.panel{background:linear-gradient(180deg,var(--ink2),rgba(27,24,20,.6));border:1px solid var(--line);border-radius:18px;padding:20px}
+.panel{box-shadow:var(--shadow);background:var(--ink2);border:1px solid var(--line);border-radius:18px;padding:20px}
 .panel h3{font-size:20px;margin-bottom:4px}
 .panel .ph{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
 .grid{display:grid;gap:16px}
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
-.kpi{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--ink2);cursor:pointer;transition:border-color .3s,transform .3s var(--ease)}
+.kpi{box-shadow:var(--shadow);position:relative;overflow:hidden;border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--ink2);cursor:pointer;transition:border-color .3s,transform .3s var(--ease)}
 .kpi:hover{border-color:var(--gold3);transform:translateY(-2px)}
 .kpi b{display:block;font-family:var(--serif);font-size:36px;line-height:1.05;color:var(--gold2)}
 .kpi span{font-size:13px;color:var(--muted)}
@@ -106,12 +115,12 @@ main{padding:28px clamp(16px,3vw,40px) 120px;max-width:1200px;width:100%}
 @keyframes sheen{60%,100%{transform:translateX(100%)}}
 
 /* stato sito */
-.status{position:relative;overflow:hidden;border-radius:20px;border:1px solid var(--line);padding:22px;margin-bottom:16px;background:var(--ink2);transition:border-color .5s,background .5s}
+.status{box-shadow:var(--shadow);position:relative;overflow:hidden;border-radius:20px;border:1px solid var(--line);padding:22px;margin-bottom:16px;background:var(--ink2);transition:border-color .5s,background .5s}
 .status.impegnati{border-color:rgba(240,160,32,.55);background:linear-gradient(135deg,rgba(240,160,32,.14),var(--ink2) 60%)}
 .status.chiuso{border-color:rgba(255,90,79,.5);background:linear-gradient(135deg,rgba(255,90,79,.12),var(--ink2) 60%)}
 .status .row1{display:flex;align-items:center;gap:18px}
 .bigsw{position:relative;width:86px;height:48px;border-radius:99px;background:var(--ink4);border:1px solid var(--line);flex:none;transition:background .4s}
-.bigsw i{position:absolute;top:4px;left:4px;width:38px;height:38px;border-radius:50%;background:var(--ivory);display:grid;place-items:center;transition:transform .5s var(--ease),background .4s;box-shadow:0 4px 14px rgba(0,0,0,.4);font-style:normal;font-size:18px}
+.bigsw i{position:absolute;top:4px;left:4px;width:38px;height:38px;border-radius:50%;background:var(--knob);display:grid;place-items:center;transition:transform .5s var(--ease),background .4s;box-shadow:0 4px 14px rgba(0,0,0,.4);font-style:normal;font-size:18px}
 .status.impegnati .bigsw{background:var(--warn)}.status.impegnati .bigsw i{transform:translateX(38px)}
 .status.chiuso .bigsw{background:#d9443a}.status.chiuso .bigsw i{transform:translateX(38px)}
 .status h3{font-size:21px}
@@ -132,7 +141,7 @@ main{padding:28px clamp(16px,3vw,40px) 120px;max-width:1200px;width:100%}
 .two{display:grid;grid-template-columns:1.3fr 1fr;gap:16px}
 /* lists */
 .list{display:grid;gap:10px}
-.item{position:relative;display:flex;gap:14px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--ink2);cursor:pointer;transition:border-color .25s,transform .25s var(--ease),background .25s}
+.item{box-shadow:var(--shadow);position:relative;display:flex;gap:14px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--ink2);cursor:pointer;transition:border-color .25s,transform .25s var(--ease),background .25s}
 .item:hover{border-color:var(--gold3)}
 .item:active{transform:scale(.99)}
 .item.new{border-color:rgba(201,162,39,.6);background:linear-gradient(90deg,rgba(201,162,39,.1),var(--ink2) 50%)}
@@ -144,9 +153,9 @@ main{padding:28px clamp(16px,3vw,40px) 120px;max-width:1200px;width:100%}
 .item .ds{color:var(--muted);font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .item .meta{margin-left:auto;text-align:right;font-size:12.5px;color:var(--muted);flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 .tag{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;border-radius:99px;padding:3px 9px;border:1px solid var(--line);color:var(--ivory2);white-space:nowrap}
-.tag.urg{background:rgba(225,6,0,.15);border-color:rgba(225,6,0,.5);color:#ff8a80}
+.tag.urg{background:rgba(225,6,0,.1);border-color:rgba(225,6,0,.45);color:var(--err)}
 .tag i{width:7px;height:7px;border-radius:50%;background:currentColor}
-.s-da_fare{color:#cfc6b4}.s-sopralluogo{color:var(--blue)}.s-in_consegna{color:var(--warn)}.s-consegnato{color:var(--ok)}.s-in_pausa{color:var(--violet)}.s-acconto{color:var(--gold2)}
+.s-da_fare{color:var(--dafare)}.s-sopralluogo{color:var(--blue)}.s-in_consegna{color:var(--warn)}.s-consegnato{color:var(--ok)}.s-in_pausa{color:var(--violet)}.s-acconto{color:var(--gold2)}
 .s-nuova{color:var(--gold2)}.s-in_gestione{color:var(--blue)}.s-chiusa{color:var(--ok)}
 .empty{text-align:center;padding:40px 20px;color:var(--muted);border:1px dashed var(--line);border-radius:16px}
 .empty svg{width:46px;height:46px;margin:0 auto 10px;stroke:var(--gold3)}
@@ -179,9 +188,9 @@ main{padding:28px clamp(16px,3vw,40px) 120px;max-width:1200px;width:100%}
 .calh{display:flex;align-items:center;gap:10px;margin-bottom:12px}
 .calh h3{flex:1;text-transform:capitalize;font-size:22px}
 /* sheet */
-.scrim{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.55);backdrop-filter:blur(4px);opacity:0;transition:opacity .35s;pointer-events:none}
+.scrim{position:fixed;inset:0;z-index:80;background:rgba(20,16,8,.45);backdrop-filter:blur(4px);opacity:0;transition:opacity .35s;pointer-events:none}
 .scrim.on{opacity:1;pointer-events:auto}
-.sheet{position:fixed;z-index:90;left:50%;top:50%;width:min(620px,100% - 32px);max-height:88vh;overflow:auto;transform:translate(-50%,-46%) scale(.96);opacity:0;pointer-events:none;transition:all .4s var(--ease);background:var(--ink2);border:1px solid var(--line);border-radius:22px;padding:22px 22px 18px;box-shadow:0 40px 80px -20px rgba(0,0,0,.8)}
+.sheet{color:var(--ivory);position:fixed;z-index:90;left:50%;top:50%;width:min(620px,100% - 32px);max-height:88vh;overflow:auto;transform:translate(-50%,-46%) scale(.96);opacity:0;pointer-events:none;transition:all .4s var(--ease);background:var(--ink2);border:1px solid var(--line);border-radius:22px;padding:22px 22px 18px;box-shadow:0 40px 80px -20px rgba(0,0,0,.8)}
 .sheet.on{opacity:1;transform:translate(-50%,-50%);pointer-events:auto}
 .sheet .sh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
 .sheet .sh h2{font-size:24px}
@@ -244,7 +253,7 @@ main{padding:28px clamp(16px,3vw,40px) 120px;max-width:1200px;width:100%}
 .srow .t{flex:1}
 .srow .t small{display:block;color:var(--muted);font-size:13.5px}
 .sw{position:relative;width:52px;height:30px;border-radius:99px;background:var(--ink4);border:1px solid var(--line);transition:background .3s;flex:none}
-.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--ivory);transition:transform .35s var(--ease)}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--knob);box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .35s var(--ease)}
 .sw.on{background:var(--ok)}.sw.on::after{transform:translateX(22px)}
 /* chart */
 .chart{display:flex;align-items:flex-end;gap:5px;height:110px;padding-top:10px}
@@ -253,7 +262,7 @@ main{padding:28px clamp(16px,3vw,40px) 120px;max-width:1200px;width:100%}
 @keyframes grow{from{transform:scaleY(0)}}
 /* toast */
 #toasts{position:fixed;z-index:120;top:calc(14px + var(--sat));left:50%;transform:translateX(-50%);display:grid;gap:8px;width:min(420px,100% - 24px)}
-.toast{display:flex;gap:12px;align-items:center;background:var(--ink4);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:0 20px 40px -10px rgba(0,0,0,.6);animation:tin .5s var(--ease);cursor:pointer}
+.toast{display:flex;gap:12px;align-items:center;background:var(--ink2);color:var(--ivory);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:0 20px 40px -10px rgba(0,0,0,.6);animation:tin .5s var(--ease);cursor:pointer}
 .toast.gold{border-color:var(--gold)}
 .toast.bad{border-color:rgba(255,90,79,.6)}
 @keyframes tin{from{opacity:0;transform:translateY(-20px) scale(.95)}}
@@ -269,8 +278,8 @@ main{padding:28px clamp(16px,3vw,40px) 120px;max-width:1200px;width:100%}
  .status .row1{flex-wrap:wrap}.status .row1>div{min-width:0}#stMore{width:100%}
  .side{display:none}
  main{padding:16px 16px calc(110px + var(--sab))}
- .top{margin-bottom:16px;flex-wrap:wrap}.top>div:last-child{display:flex;gap:8px}#av{flex:none}
- .tabbar{display:flex;position:fixed;z-index:60;left:10px;right:10px;bottom:calc(10px + var(--sab));background:rgba(36,32,26,.88);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:22px;padding:6px;justify-content:space-around;box-shadow:0 20px 40px -10px rgba(0,0,0,.7)}
+ .top{margin-bottom:16px;flex-wrap:wrap}.top>div:not(:first-child){display:flex;gap:8px}#av{flex:none}
+ .tabbar{display:flex;position:fixed;z-index:60;left:10px;right:10px;bottom:calc(10px + var(--sab));background:var(--tabb);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:22px;padding:6px;justify-content:space-around;box-shadow:0 20px 40px -10px rgba(0,0,0,.7)}
  .tabbar .nb{flex-direction:column;gap:3px;padding:8px 4px;font-size:11px;flex:1;border-radius:16px}
  .tabbar .nb.on::before{display:none}
  .tabbar .nb .bdg{position:absolute;top:2px;right:calc(50% - 22px);margin:0}
@@ -315,7 +324,7 @@ main{padding:28px clamp(16px,3vw,40px) 120px;max-width:1200px;width:100%}
     <h1>Bentornato</h1>
     <p>Sblocca con Face ID o impronta</p>
     <button class="bioBtn" id="unlockBtn"><span class="fp"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round"><path d="M12 11v3a8 8 0 0 1-1.5 4.7M8.5 7.4A5 5 0 0 1 17 11v1.5M7 11a5 5 0 0 1 .3-1.7M7 14.5V11M14.5 13.5V17a7 7 0 0 1-.4 2.2M17 15v1M2 12a10 10 0 0 1 18-6M4.5 17.5A10 10 0 0 1 3 15M21.7 9a10 10 0 0 1 .3 3v1"/></svg></span><span class="gold" style="font-weight:600">Tocca per sbloccare</span></button>
-    <div class="err" id="lkErr" style="color:#ff8a80;min-height:22px;font-size:14px"></div>
+    <div class="err" id="lkErr" style="color:var(--err);min-height:22px;font-size:14px"></div>
     <button class="btn btn-ghost" id="usePw" style="width:auto;margin:auto">Usa la password</button>
   </div>
 </div>
@@ -323,8 +332,9 @@ main{padding:28px clamp(16px,3vw,40px) 120px;max-width:1200px;width:100%}
 <!-- APP -->
 <div id="app" class="hide">
   <aside class="side">
-    <div class="brand"><img src="../img/logo-light.png" alt="Berardi Key"></div>
+    <div class="brand"><img class="lg-d" src="../img/logo.png" alt="Berardi Key"><img class="lg-l" src="../img/logo-light.png" alt="Berardi Key"></div>
     <div id="navD"></div>
+    <button class="thmb" id="thmSide"><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span>Chiaro / scuro</span></button>
     <div class="foot">Connesso come <b id="whoD"></b><br><a href="../" target="_blank">Apri il sito ↗</a></div>
   </aside>
   <main id="main"></main>
@@ -373,6 +383,11 @@ function burst(x=innerWidth/2,y=innerHeight/2){const c=$("#fx"),g=c.getContext("
 function countUp(el){const to=+el.dataset.n,t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/900);el.textContent=Math.round(to*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)})(t0)}
 async function api(action,body={}){const {data:{session}}=await sb.auth.getSession();const r=await fetch(SB_URL+"/functions/v1/bk-api",{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+(session?.access_token||SB_KEY),"Content-Type":"application/json"},body:JSON.stringify({action,...body})});const d=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(d.error||"ERRORE"),{code:d.error});return d}
 
+/* ---------- tema chiaro/scuro ---------- */
+const isDark=()=>document.documentElement.dataset.theme==="dark";
+function toggleTheme(){const d=document.documentElement;if(isDark())delete d.dataset.theme;else d.dataset.theme="dark";try{localStorage.bkAdminTheme=isDark()?"dark":"light"}catch(e){}document.querySelector('meta[name=theme-color]').content=isDark()?"#14120f":"#f8f5ef"}
+if(isDark())document.querySelector('meta[name=theme-color]').content="#14120f";
+$("#thmSide").onclick=toggleTheme;
 /* ---------- WebAuthn (Face ID / impronta) ---------- */
 const b64u={enc:b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""),dec:s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")+"===".slice((s.length+3)%4)),c=>c.charCodeAt(0))};
 const bioId=()=>localStorage.getItem("bk_bio");
@@ -587,7 +602,7 @@ function openEv(e,pre={}){
  </div>
  <div class="files" id="files"></div><div class="upl" id="upl"><i></i></div>
  ${!isNew&&(e.telefono||e.indirizzo)?`<div class="quick" style="margin-top:14px">${e.telefono?`<a href="${telLink(e.telefono)}">${I(IC.phone)}Chiama</a>`:""}${waLink(e.telefono)?`<a href="${waLink(e.telefono)}" target="_blank">${I(IC.wa)}WhatsApp</a>`:""}${e.indirizzo?`<a href="${mapLink(e.indirizzo)}" target="_blank">${I(IC.pin)}Naviga</a>`:""}<button id="eIcs">${I(IC.cal)}Calendario</button></div>`:""}
- <div class="err" id="eErr" style="color:#ff8a80;font-size:14px;min-height:18px"></div>
+ <div class="err" id="eErr" style="color:var(--err);font-size:14px;min-height:18px"></div>
  <div class="acts">${isNew?"":`<button class="btn btn-red btn-sm" id="eDel">${I(IC.trash)}Elimina</button>`}<span class="sp"></span><button class="btn btn-ghost" data-close>Annulla</button><button class="btn btn-gold" id="eSave">${isNew?"Crea":"Salva"}</button></div>`);
  let tipo=e.tipo,stato=e.stato;
  const drawRems=()=>{$("#rems").innerHTML=rems.length?rems.map((m,i)=>`<div class="rem"><label class="fld"><select data-i="${i}">${REMS.map(([v,t])=>`<option value="${v}" ${m===v?"selected":""}>${t}</option>`).join("")}</select></label><button type="button" class="del" data-rm="${i}">${I(IC.x)}</button></div>`).join(""):`<div class="muted" style="font-size:14px">Nessun promemoria</div>`;
@@ -678,12 +693,14 @@ function vSet(){
  <div class="panel"><h3>🕘 Orari sul sito</h3><p class="muted" style="font-size:14px;margin-bottom:12px">Il testo compare nella sezione «Dove siamo».</p>
   <label class="fld"><textarea id="orTxt" placeholder="Es. Lun–Ven 8:30–12:30 / 15:00–19:00&#10;Sab 8:30–12:30">${esc(S.orari.testo||"")}</textarea><span>Orari</span></label>
   <div class="acts"><span class="sp"></span><button class="btn btn-gold btn-sm" id="orSave">Salva orari</button></div></div>
+ <div class="panel"><h3>🎨 Aspetto</h3><div class="srow"><div class="t">Tema scuro<small>L'area Admin è chiara: attivalo per scurirla</small></div><button class="sw" id="thmSw"></button></div></div>
  <div class="panel"><h3>📲 App e account</h3>
   <div class="srow"><div class="t">Apri il sito<small>Vedi come lo vedono i clienti</small></div><a class="btn btn-ghost btn-sm" href="../" target="_blank">Apri ↗</a></div>
   <div class="srow"><div class="t">Installa BK Admin<small>${standalone?"Stai già usando l'app installata ✓":isIOS?"Condividi → Aggiungi alla schermata Home":"Usa il pulsante qui accanto o il menu del browser"}</small></div><button class="btn btn-ghost btn-sm ${standalone?"hide":""}" id="instBtn">Installa</button></div>
   <div class="srow"><div class="t">Esci<small>Dovrai rientrare con nome utente e password</small></div><button class="btn btn-red btn-sm" id="outBtn">${I(IC.out)}Esci</button></div></div>
  </div>`}
 bind.impostazioni=async()=>{
+ $("#thmSw").classList.toggle("on",isDark());$("#thmSw").onclick=()=>{toggleTheme();$("#thmSw").classList.toggle("on",isDark())};
  const reg=await navigator.serviceWorker?.getRegistration("../").catch(()=>null);
  const sub=await reg?.pushManager?.getSubscription().catch(()=>null);
  $("#nSw").classList.toggle("on",!!sub&&Notification.permission==="granted");
@@ -713,7 +730,7 @@ function changePw(){
  ${bio?`<p class="muted" style="margin-bottom:14px">Ti chiederò Face ID / impronta per confermare.</p>`:`<label class="fld"><input id="pwOld" type="password" autocomplete="current-password"><span>Password attuale</span></label>`}
  <label class="fld"><input id="pw1" type="password" autocomplete="new-password"><span>Nuova password (almeno 8 caratteri)</span><button type="button" class="eye" data-eye2="pw1">👁</button></label>
  <label class="fld"><input id="pw2" type="password" autocomplete="new-password"><span>Ripeti la nuova password</span></label>
- <div class="err" id="pwErr" style="color:#ff8a80;font-size:14px;min-height:20px"></div>
+ <div class="err" id="pwErr" style="color:var(--err);font-size:14px;min-height:20px"></div>
  <div class="acts"><span class="sp"></span><button class="btn btn-ghost" data-close>Annulla</button><button class="btn btn-gold" id="pwSave">${bio?"🔐 Conferma con Face ID":"Salva"}</button></div>`);
  $("[data-eye2]").onclick=()=>{const i=$("#pw1");i.type=i.type==="password"?"text":"password"};
  $("#pwSave").onclick=async()=>{const e=$("#pwErr"),a=$("#pw1").value,b=$("#pw2").value;e.textContent="";
@@ -725,7 +742,7 @@ function changePw(){
 function changeUser(){
  sheet(`<div class="grab"></div><div class="sh"><h2>Cambia nome utente</h2><button class="x" data-close>${I(IC.x)}</button></div>
  <label class="fld"><input id="un1" value="${esc(S.me.username)}" autocapitalize="none" autocomplete="off"><span>Nuovo nome utente (lettere, numeri, . _ -)</span></label>
- <div class="err" id="unErr" style="color:#ff8a80;font-size:14px;min-height:20px"></div>
+ <div class="err" id="unErr" style="color:var(--err);font-size:14px;min-height:20px"></div>
  <div class="acts"><span class="sp"></span><button class="btn btn-ghost" data-close>Annulla</button><button class="btn btn-gold" id="unSave">Salva</button></div>`);
  $("#unSave").onclick=async()=>{const v=$("#un1").value.trim(),e=$("#unErr");if(!/^[A-Za-z0-9._-]{4,40}$/.test(v))return e.textContent="Almeno 4 caratteri: lettere, numeri, punto, trattino.";
   if(bioId()){try{await bioVerify()}catch(x){return e.textContent="Verifica Face ID / impronta non riuscita."}}
