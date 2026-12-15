@@ -1,6 +1,6 @@
-# Berardi Key — sito PWA + Area Admin
+# Repetto — sito PWA + Area Admin
 
-Sito di Berardi Key (centro chiavi e ferramenta a Chiavari dal 1954).
+Sito di Repetto (centro chiavi e ferramenta a Chiavari dal 1954).
 
 - `index.html` — sito pubblico (installabile), modulo richieste, banner "molto impegnati"
 - `admin/` — Area Admin installabile: richieste in tempo reale, agenda, stato del sito, notifiche push, Face ID / impronta
