@@ -850,6 +850,8 @@ let tCiv;async function locate(){clearTimeout(tCiv);GEO=null;const civ=A("addrCi
  A("addrCiv").addEventListener("input",()=>{GEO=null;clearTimeout(tCiv);tCiv=setTimeout(locate,600)});
  ["addrCap","addrCity"].forEach(id=>A(id).addEventListener("change",()=>{GEO=null;locate()}));
 })();
+const LAB={lat:44.31568,lon:9.33338}; // laboratorio, Via Entella 125 Chiavari
+async function routeFromLab(g){try{const c=new AbortController(),t=setTimeout(()=>c.abort(),6000);const r=await fetch(`https://router.project-osrm.org/route/v1/driving/${LAB.lon},${LAB.lat};${g.lon},${g.lat}?overview=false`,{signal:c.signal});clearTimeout(t);if(!r.ok)return null;const d=await r.json();const x=d.routes&&d.routes[0];if(!x)return null;const min=x.duration/60;return {km:Math.round(x.distance/100)/10,auto:Math.max(1,Math.round(min*1.15+2)),moto:Math.max(1,Math.round(min*.95+1))}}catch(e){return null}}
 function resetAddr(){$("#stepCiv").classList.remove("on");["addrVia","addrCiv","addrCap","addrCity","addrNote"].forEach(id=>A(id).value="");GEO=null;STREET=null;needCiv(false);status("","");$("#addrMap").classList.remove("on")}
 
 /* ---------- invio richiesta ---------- */
@@ -867,10 +869,12 @@ form.addEventListener("submit",async e=>{
   if(!GEO||GEO.label!==fullAddr())await locate();
   if(!GEO){A("addrVia").focus();return err.textContent="Non troviamo l'indirizzo sulla mappa: controlla via, civico e città."}
   indirizzo=fullAddr()+(A("addrNote").value.trim()?" ("+A("addrNote").value.trim()+")":"")}
+ const btn0=$("#sendBtn");btn0.disabled=true;btn0.firstChild.textContent="Invio in corso… ";
+ const RT=sop&&GEO?await routeFromLab(GEO):null;
  if(!f.privacy)return err.textContent="Serve il consenso per poterti ricontattare.";
  const btn=$("#sendBtn");btn.disabled=true;btn.style.opacity=.7;btn.firstChild.textContent="Invio in corso… ";
  try{
-  const r=await fetch(SB_URL+"/functions/v1/bk-api",{method:"POST",headers:H,body:JSON.stringify({action:"request",nome:f.nome,telefono:f.telefono,email:f.email,indirizzo,sopralluogo:sop,lat:sop&&GEO?GEO.lat:null,lon:sop&&GEO?GEO.lon:null,indirizzo_norm:sop&&GEO?(GEO.precise?"civico trovato":"posizione della via")+": "+GEO.label:null,messaggio:f.messaggio,servizio:[...servizi].join(", ")||"Richiesta generica",contatto:$("#segC .on").dataset.v,fascia:$("#segF .on").dataset.v,urgente:!!f.urgente,privacy:true,sito:f.sito})});
+  const r=await fetch(SB_URL+"/functions/v1/bk-api",{method:"POST",headers:H,body:JSON.stringify({action:"request",nome:f.nome,telefono:f.telefono,email:f.email,indirizzo,sopralluogo:sop,lat:sop&&GEO?GEO.lat:null,lon:sop&&GEO?GEO.lon:null,indirizzo_norm:sop&&GEO?(GEO.precise?"civico trovato":"posizione della via")+": "+GEO.label:null,distanza_km:RT?RT.km:null,tempo_auto_min:RT?RT.auto:null,tempo_moto_min:RT?RT.moto:null,messaggio:f.messaggio,servizio:[...servizi].join(", ")||"Richiesta generica",contatto:$("#segC .on").dataset.v,fascia:$("#segF .on").dataset.v,urgente:!!f.urgente,privacy:true,sito:f.sito})});
   const d=await r.json();
   if(!r.ok&&d.error!=="TROPPE_RICHIESTE")logErr("Invio richiesta dal modulo non riuscito: HTTP "+r.status+" "+(d.error||""),null,{dettaglio:d.detail||null});
   if(!r.ok)throw new Error(d.error==="TROPPE_RICHIESTE"?"Hai già inviato diverse richieste: riprova tra qualche minuto o chiamaci.":"Invio non riuscito. Riprova o chiamaci allo 0185 475913.");
