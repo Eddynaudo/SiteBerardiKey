@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <title>Repetto · Admin</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#f8f5ef">
-<script>try{if(localStorage.bkAdminTheme==="dark")document.documentElement.dataset.theme="dark"}catch(e){}</script>
+<meta name="theme-color" content="#14120f">
+<script>try{if(localStorage.bkAdminTheme2!=="light")document.documentElement.dataset.theme="dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="../favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="64x64" href="../img/ar-favicon.png">
@@ -398,8 +398,8 @@ const pubCh=sb.channel("bk-stato");pubCh.subscribe();
 function avvisaSito(){try{pubCh.send({type:"broadcast",event:"stato",payload:{t:Date.now()}})}catch(e){}}
 /* ---------- tema chiaro/scuro ---------- */
 const isDark=()=>document.documentElement.dataset.theme==="dark";
-function toggleTheme(){const d=document.documentElement;if(isDark())delete d.dataset.theme;else d.dataset.theme="dark";try{localStorage.bkAdminTheme=isDark()?"dark":"light"}catch(e){}document.querySelector('meta[name=theme-color]').content=isDark()?"#14120f":"#f8f5ef"}
-if(isDark())document.querySelector('meta[name=theme-color]').content="#14120f";
+function toggleTheme(){const d=document.documentElement;if(isDark())delete d.dataset.theme;else d.dataset.theme="dark";try{localStorage.bkAdminTheme2=isDark()?"dark":"light"}catch(e){}document.querySelector('meta[name=theme-color]').content=isDark()?"#14120f":"#f8f5ef"}
+document.querySelector('meta[name=theme-color]').content=isDark()?"#14120f":"#f8f5ef";
 $("#thmSide").onclick=toggleTheme;$("#thmTop").onclick=()=>{toggleTheme();const sw=$("#thmSw");sw&&sw.classList.toggle("on",isDark())};
 /* ---------- WebAuthn (Face ID / impronta) ---------- */
 const b64u={enc:b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""),dec:s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")+"===".slice((s.length+3)%4)),c=>c.charCodeAt(0))};
@@ -706,7 +706,7 @@ function vSet(){
  <div class="panel"><h3>🕘 Orari sul sito</h3><p class="muted" style="font-size:14px;margin-bottom:12px">Il testo compare nella sezione «Dove siamo».</p>
   <label class="fld"><textarea id="orTxt" placeholder="Es. Lun–Ven 8:30–12:30 / 15:00–19:00&#10;Sab 8:30–12:30">${esc(S.orari.testo||"")}</textarea><span>Orari</span></label>
   <div class="acts"><span class="sp"></span><button class="btn btn-gold btn-sm" id="orSave">Salva orari</button></div></div>
- <div class="panel"><h3>🎨 Aspetto</h3><div class="srow"><div class="t">Tema scuro<small>L'area Admin è chiara: attivalo per scurirla</small></div><button class="sw" id="thmSw"></button></div></div>
+ <div class="panel"><h3>🎨 Aspetto</h3><div class="srow"><div class="t">Tema scuro<small>Attivo di partenza: spegnilo per il tema chiaro</small></div><button class="sw" id="thmSw"></button></div></div>
  <div class="panel"><h3>📲 App e account</h3>
   <div class="srow"><div class="t">Apri il sito<small>Vedi come lo vedono i clienti</small></div><a class="btn btn-ghost btn-sm" href="../" target="_blank">Apri ↗</a></div>
   <div class="srow"><div class="t">Installa Repetto Admin<small>${standalone?"Stai già usando l'app installata ✓":isIOS?"Condividi → Aggiungi alla schermata Home":"Usa il pulsante qui accanto o il menu del browser"}</small></div><button class="btn btn-ghost btn-sm ${standalone?"hide":""}" id="instBtn">Installa</button></div>

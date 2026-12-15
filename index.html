@@ -20,8 +20,8 @@
 <meta name="twitter:title" content="Repetto · Chiavi e serrature a Chiavari dal 1954">
 <meta name="twitter:description" content="Duplicazione chiavi, serrature, casseforti, affilatura e incisioni. Via Entella 125, Chiavari.">
 <meta name="twitter:image" content="https://eddynaudo.github.io/SiteBerardiKey/img/og-image.jpg">
-<meta name="theme-color" content="#faf6ee">
-<script>try{if(localStorage.bkTheme==="dark")document.documentElement.dataset.theme="dark"}catch(e){}</script>
+<meta name="theme-color" content="#14120f">
+<script>try{if(localStorage.bkTheme2!=="light")document.documentElement.dataset.theme="dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="64x64" href="img/ar-favicon.png">
 <link rel="apple-touch-icon" href="img/ar-apple-touch-icon.png">
@@ -621,8 +621,8 @@ const mh=mw.map((w,i)=>`<span class="${i%2?"o":""}">${w}</span><span><em>✦</em
 /* header, menu, magnetici */
 addEventListener("scroll",()=>$("#hdr").classList.toggle("scrolled",scrollY>20),{passive:true});
 $("#burger").onclick=()=>document.body.classList.toggle("menu");
-$("#thm").onclick=()=>{const d=document.documentElement,dark=d.dataset.theme!=="dark";if(dark)d.dataset.theme="dark";else delete d.dataset.theme;try{localStorage.bkTheme=dark?"dark":"light"}catch(e){}document.querySelector('meta[name=theme-color]').content=dark?"#14120f":"#faf6ee";setDust()};
-if(document.documentElement.dataset.theme==="dark")document.querySelector('meta[name=theme-color]').content="#14120f";
+$("#thm").onclick=()=>{const d=document.documentElement,dark=d.dataset.theme!=="dark";if(dark)d.dataset.theme="dark";else delete d.dataset.theme;try{localStorage.bkTheme2=dark?"dark":"light"}catch(e){}document.querySelector('meta[name=theme-color]').content=dark?"#14120f":"#faf6ee";setDust()};
+document.querySelector('meta[name=theme-color]').content=document.documentElement.dataset.theme==="dark"?"#14120f":"#faf6ee";
 $$("#mMenu a").forEach(a=>a.onclick=()=>document.body.classList.remove("menu"));
 if(matchMedia("(pointer:fine)").matches&&!reduce)$$(".mag").forEach(b=>{b.addEventListener("pointermove",e=>{const r=b.getBoundingClientRect();b.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.18}px,${(e.clientY-r.top-r.height/2)*.3}px)`});b.addEventListener("pointerleave",()=>b.style.transform="")});
 
