@@ -9,8 +9,8 @@
 <script>try{if(localStorage.bkAdminTheme==="dark")document.documentElement.dataset.theme="dark"}catch(e){}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="../favicon.ico" sizes="any">
-<link rel="icon" type="image/png" sizes="64x64" href="../img/favicon.png">
-<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="64x64" href="../img/ar-favicon.png">
+<link rel="apple-touch-icon" href="../img/ar-apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -27,6 +27,9 @@ body{transition:background .4s,color .4s}
 .thmb svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8}
 .thmb .moon{display:none}html[data-theme="dark"] .thmb .sun{display:none}html[data-theme="dark"] .thmb .moon{display:block}
 .mthm{display:none}
+.mbar{display:none}
+.mthm2 svg{width:20px;height:20px;stroke:var(--ivory);fill:none;stroke-width:1.8;stroke-linecap:round}
+.mthm2 .moon{display:none}html[data-theme="dark"] .mthm2 .moon{display:block}html[data-theme="dark"] .mthm2 .sun{display:none}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{font-family:var(--sans);font-size:16px;line-height:1.5;background:var(--ink);color:var(--ivory);-webkit-font-smoothing:antialiased;overscroll-behavior-y:none}
@@ -56,6 +59,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;letter-spacing:-.01em;line-hei
 .gate{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--ink)}
 .gate .box{width:min(400px,100%);text-align:center;animation:pop .8s var(--ease)}
 @keyframes pop{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:none}}
+.gate .gatelogo{width:min(300px,80%);height:auto;margin:0 auto 26px;animation:pop .9s var(--ease)}
 .gate .bow{width:92px;margin:0 auto 18px;filter:drop-shadow(0 10px 30px rgba(201,162,39,.4));animation:float 4s ease-in-out infinite}
 @keyframes float{50%{transform:translateY(-8px) rotate(-3deg)}}
 .gate h1{font-size:30px;margin-bottom:6px}
@@ -79,7 +83,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;letter-spacing:-.01em;line-hei
 #app{position:relative;z-index:1;min-height:100%;display:grid;grid-template-columns:250px minmax(0,1fr)}
 .side{position:sticky;top:0;height:100vh;border-right:1px solid var(--line);padding:26px 16px;display:flex;flex-direction:column;gap:6px;background:var(--sideb);backdrop-filter:blur(10px)}
 .side .brand{display:flex;align-items:center;gap:10px;padding:0 10px 24px}
-.side .brand img{height:38px;width:auto}
+.side .brand img{height:58px;width:auto}
 .nb{position:relative;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;color:var(--ivory2);transition:background .25s,color .25s;font-weight:600;font-size:15px}
 .nb:hover{background:var(--ink3)}
 .nb.on{background:linear-gradient(90deg,rgba(201,162,39,.18),rgba(201,162,39,.02));color:var(--gold2)}
@@ -278,6 +282,10 @@ main{padding:28px clamp(16px,3vw,40px) 120px;max-width:1200px;width:100%}
  #app{grid-template-columns:minmax(0,1fr)}
  .status .row1{flex-wrap:wrap}.status .row1>div{min-width:0}#stMore{width:100%}
  .side{display:none}
+ .mbar{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:55;padding:calc(10px + var(--sat)) 16px 10px;background:var(--sideb);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+ .mbar img{height:44px;width:auto}
+ .mthm2{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center}
+ .top{padding-top:0}
  main{padding:16px 16px calc(110px + var(--sab))}
  .top{margin-bottom:16px;flex-wrap:wrap}.top>div:not(:first-child){display:flex;gap:8px}#av{flex:none}
  .tabbar{display:flex;position:fixed;z-index:60;left:10px;right:10px;bottom:calc(10px + var(--sab));background:var(--tabb);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:22px;padding:6px;justify-content:space-around;box-shadow:0 20px 40px -10px rgba(0,0,0,.7)}
@@ -307,7 +315,7 @@ main{padding:28px clamp(16px,3vw,40px) 120px;max-width:1200px;width:100%}
 <!-- LOGIN -->
 <div class="gate hide" id="login">
   <form class="box" id="loginForm" autocomplete="on">
-    <img class="bow" src="../img/bow.png" alt="">
+    <img class="gatelogo lg-d" src="../img/logo-repetto.png" alt="Repetto Chiavi e Serrature"><img class="gatelogo lg-l" src="../img/logo-repetto-light.png" alt="Repetto Chiavi e Serrature">
     <h1>Area <span class="gold">riservata</span></h1>
     <p>Repetto · gestione richieste e agenda</p>
     <label class="fld"><input name="username" id="lgU" autocomplete="username" autocapitalize="none" required><span>Nome utente</span></label>
@@ -321,7 +329,7 @@ main{padding:28px clamp(16px,3vw,40px) 120px;max-width:1200px;width:100%}
 <!-- LOCK (Face ID / impronta) -->
 <div class="gate hide" id="lock">
   <div class="box">
-    <img class="bow" src="../img/bow.png" alt="" style="width:70px">
+    <img class="gatelogo lg-d" src="../img/logo-repetto.png" alt="Repetto" style="width:220px"><img class="gatelogo lg-l" src="../img/logo-repetto-light.png" alt="Repetto" style="width:220px">
     <h1>Bentornato</h1>
     <p>Sblocca con Face ID o impronta</p>
     <button class="bioBtn" id="unlockBtn"><span class="fp"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round"><path d="M12 11v3a8 8 0 0 1-1.5 4.7M8.5 7.4A5 5 0 0 1 17 11v1.5M7 11a5 5 0 0 1 .3-1.7M7 14.5V11M14.5 13.5V17a7 7 0 0 1-.4 2.2M17 15v1M2 12a10 10 0 0 1 18-6M4.5 17.5A10 10 0 0 1 3 15M21.7 9a10 10 0 0 1 .3 3v1"/></svg></span><span class="gold" style="font-weight:600">Tocca per sbloccare</span></button>
@@ -333,11 +341,12 @@ main{padding:28px clamp(16px,3vw,40px) 120px;max-width:1200px;width:100%}
 <!-- APP -->
 <div id="app" class="hide">
   <aside class="side">
-    <div class="brand"><img class="lg-d" src="../img/logo.png" alt="Repetto"><img class="lg-l" src="../img/logo-light.png" alt="Repetto"></div>
+    <div class="brand"><img class="lg-d" src="../img/logo-repetto.png" alt="Repetto"><img class="lg-l" src="../img/logo-repetto-light.png" alt="Repetto"></div>
     <div id="navD"></div>
     <button class="thmb" id="thmSide"><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span>Chiaro / scuro</span></button>
     <div class="foot">Connesso come <b id="whoD"></b><br><a href="../" target="_blank">Apri il sito ↗</a></div>
   </aside>
+  <div class="mbar"><img class="lg-d" src="../img/logo-repetto.png" alt="Repetto"><img class="lg-l" src="../img/logo-repetto-light.png" alt="Repetto"><button class="mthm2" id="thmTop" aria-label="Chiaro o scuro"><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button></div>
   <main id="main"></main>
   <nav class="tabbar" id="navM"></nav>
   <button class="fab" id="fab" aria-label="Nuovo appuntamento"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -391,7 +400,7 @@ function avvisaSito(){try{pubCh.send({type:"broadcast",event:"stato",payload:{t:
 const isDark=()=>document.documentElement.dataset.theme==="dark";
 function toggleTheme(){const d=document.documentElement;if(isDark())delete d.dataset.theme;else d.dataset.theme="dark";try{localStorage.bkAdminTheme=isDark()?"dark":"light"}catch(e){}document.querySelector('meta[name=theme-color]').content=isDark()?"#14120f":"#f8f5ef"}
 if(isDark())document.querySelector('meta[name=theme-color]').content="#14120f";
-$("#thmSide").onclick=toggleTheme;
+$("#thmSide").onclick=toggleTheme;$("#thmTop").onclick=()=>{toggleTheme();const sw=$("#thmSw");sw&&sw.classList.toggle("on",isDark())};
 /* ---------- WebAuthn (Face ID / impronta) ---------- */
 const b64u={enc:b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""),dec:s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")+"===".slice((s.length+3)%4)),c=>c.charCodeAt(0))};
 const bioId=()=>localStorage.getItem("bk_bio");
