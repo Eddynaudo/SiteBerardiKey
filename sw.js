@@ -1,5 +1,5 @@
 // Repetto — service worker: cache leggera + notifiche push
-const C="bk-v13";
+const C="bk-v14";
 const CORE=["./","index.html","img/logo-repetto-light.png","img/mark-ar.png","img/ar-icon-192.png","admin/","admin/index.html","admin/supabase.js","privacy.html","fonts/fonts.css"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE).catch(()=>{})));self.skipWaiting()});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
