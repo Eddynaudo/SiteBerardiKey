@@ -208,7 +208,8 @@ main{padding:28px clamp(16px,3vw,40px) 120px;max-width:1200px;width:100%}
 .acts .sp{flex:1}
 .kv{display:grid;grid-template-columns:120px 1fr;gap:8px 14px;font-size:15px;margin:6px 0 16px}
 .kv dt{color:var(--muted)}
-.kv dd{word-break:break-word}
+.kv dd{word-break:break-word;overflow-wrap:anywhere;min-width:0}
+.sheet{overflow-x:hidden}
 .quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
 .quick a,.quick button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;border-radius:12px;border:1px solid var(--line);background:var(--ink);font-size:13px;color:var(--ivory2);transition:border-color .2s}
 .quick a:hover,.quick button:hover{border-color:var(--gold3)}
@@ -272,6 +273,14 @@ main{padding:28px clamp(16px,3vw,40px) 120px;max-width:1200px;width:100%}
 .mini3 span{font-size:12px;color:var(--muted)}
 .fld.rest{border:1px dashed var(--line);border-radius:12px;padding:8px 14px;display:flex;flex-direction:column;justify-content:center}
 .fld.rest small{font-size:11.5px;color:var(--muted)}.fld.rest b{font-family:var(--serif);font-size:18px;color:var(--gold2)}
+/* area tecnico */
+.tgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+.tgrid div{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--ink)}
+.tgrid b{display:block;font-family:var(--serif);font-size:20px;color:var(--gold2)}.tgrid span{font-size:12px;color:var(--muted)}
+pre.stack{white-space:pre-wrap;word-break:break-word;font-size:12px;line-height:1.5;background:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px;max-height:260px;overflow:auto;color:var(--ivory2)}
+code{font-size:12px;white-space:pre-wrap;word-break:break-word}
+body.is-tec .mbar::after{content:"🛠 TECNICO";font-size:11px;font-weight:700;letter-spacing:.1em;color:#1a1408;background:var(--gold2);border-radius:99px;padding:3px 8px;position:absolute;left:50%;transform:translateX(-50%)}
+body.is-tec .side .brand::after{content:"🛠 TECNICO";font-size:11px;font-weight:700;letter-spacing:.1em;color:#1a1408;background:var(--gold2);border-radius:99px;padding:3px 8px;margin-left:auto}
 /* settings */
 .set{display:grid;gap:16px;grid-template-columns:1fr 1fr}
 .srow{display:flex;align-items:center;gap:14px;padding:14px 0;border-top:1px solid var(--line)}
@@ -384,9 +393,16 @@ const SB_URL="https://refxabkztqrnfvcyqrgx.supabase.co";
 const SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJlZnhhYmt6dHFybmZ2Y3lxcmd4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1MTgxMzgsImV4cCI6MjEwODA5NDEzOH0.z9zHy3c-NH0PVthEYA-pZnVzBUiKWKa9RHFafHifjRY";
 const sb=createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:"bk-admin-auth"}});
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+/* ---------- registro errori (visibile nell'area Tecnico) ---------- */
+let ERRN=0;const ERRSEEN=new Set();
+function logErr(message,stack,extra){try{const m=String(message||"").slice(0,900);if(!m||m==="Script error."||ERRN>25)return;const k=m+(stack||"").slice(0,80);if(ERRSEEN.has(k))return;ERRSEEN.add(k);ERRN++;
+ sb.rpc("bk_log_error",{p_source:"admin",p_message:m,p_stack:stack?String(stack).slice(0,6000):null,p_url:location.pathname+location.hash,p_ua:navigator.userAgent,p_level:"errore",p_extra:{vista:(window.S&&S.view)||null,schermo:innerWidth+"x"+innerHeight,app:matchMedia("(display-mode: standalone)").matches?"installata":"browser",...(extra||{})}}).then(()=>{},()=>{})}catch(e){}}
+addEventListener("error",e=>{if(e.target&&e.target!==window&&e.target.src){logErr("Risorsa non caricata: "+e.target.src);return}logErr(e.message,e.error&&e.error.stack,{dove:(e.filename||"")+":"+e.lineno+":"+e.colno})},true);
+addEventListener("unhandledrejection",e=>{const r=e.reason||{};if(/Failed to fetch|NetworkError|Load failed/i.test(r.message||""))return;logErr("Promessa non gestita: "+(r.message||String(r)),r.stack)});
+const _ce=console.error.bind(console);console.error=(...a)=>{_ce(...a);try{const x=a.find(v=>v instanceof Error);logErr("console.error: "+a.map(v=>v instanceof Error?v.message:typeof v==="object"?JSON.stringify(v).slice(0,300):String(v)).join(" "),x&&x.stack)}catch(e){}};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const I=(p,c="ico")=>`<svg class="${c}" viewBox="0 0 24 24">${p}</svg>`;
-const IC={users:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',tool:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/>',edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',home:'<path d="M3 11 12 3l9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',inbox:'<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/>',cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+const IC={bug:'<path d="M8 2l1.9 1.9M16 2l-1.9 1.9M9 7.1V6a3 3 0 1 1 6 0v1.1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6zM12 20v-9M6.5 9C4.6 8.8 3 7.1 3 5M6 13H2M3 21c0-2.1 1.7-3.9 3.8-4M20.97 5c0 2.1-1.6 3.8-3.5 4M22 13h-4M17.2 17c2.1.1 3.8 1.9 3.8 4"/>',users:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',tool:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/>',edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',home:'<path d="M3 11 12 3l9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',inbox:'<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/>',cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
 phone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',wa:'<path d="M3 21l1.7-5A9 9 0 1 1 8 19.4z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1.2-1.4-2-1-1 .8a4 4 0 0 1-2-2l.8-1-1-2z"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',pin:'<path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>',plus:'<path d="M12 5v14M5 12h14"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',trash:'<path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',left:'<path d="m15 18-6-6 6-6"/>',right:'<path d="m9 18 6-6-6-6"/>',bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',euro:'<path d="M18 7a7 7 0 1 0 0 10M4 10h10M4 14h10"/>',truck:'<path d="M1 3h15v13H1zM16 8h4l3 3v5h-7z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>',key:'<circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.8-9.8M17 6l3 3M14 9l2 2"/>',out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>'};
 const STATI={da_fare:"Da fare",sopralluogo:"Sopralluogo",in_consegna:"In consegna",consegnato:"Consegnato",in_pausa:"In pausa",acconto:"Acconto"};
 const TIPI={appuntamento:["📅","Appuntamento"],sopralluogo:["🔎","Sopralluogo"],consegna:["📦","Consegna"],lavoro:["🔧","Lavoro"],attivita:["📝","Attività"]};
@@ -395,7 +411,7 @@ const RSTATI={nuova:"Nuova",in_gestione:"In gestione",chiusa:"Chiusa"};
 const CSTATI={nuovo:"Nuovo",sopralluogo_da_fare:"Sopralluogo da fare",sopralluogo_eseguito:"Sopralluogo eseguito",preventivo:"Preventivo inviato",acconto:"Acconto",in_lavorazione:"In lavorazione",in_pausa:"In pausa",consegnato:"Consegnato",saldato:"Saldato"};
 const CHIUSI=["saldato"];
 const RISP={oggi:"in giornata","24h":"entro 24 ore","48h":"entro 48 ore",settimana:"entro qualche giorno"};
-const S={me:null,reqs:[],evs:[],clients:[],jobs:[],cq:"",cf:"tutti",jq:"",jf:"aperti",stato:{modo:"normale"},orari:{testo:""},view:"home",rf:"nuova",rq:"",af:"tutti",aview:"lista",past:false,month:new Date(),selDay:null};
+const S={errs:[],ef:"aperti",es:"tutte",me:null,reqs:[],evs:[],clients:[],jobs:[],cq:"",cf:"tutti",jq:"",jf:"aperti",stato:{modo:"normale"},orari:{testo:""},view:"home",rf:"nuova",rq:"",af:"tutti",aview:"lista",past:false,month:new Date(),selDay:null};
 const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent),standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
 
 /* ---------- util ---------- */
@@ -408,7 +424,7 @@ const eur=n=>n==null||n===""?"—":Number(n).toLocaleString("it-IT",{style:"curr
 const telLink=t=>"tel:"+String(t||"").replace(/[^\d+]/g,"");
 const waLink=t=>{let d=String(t||"").replace(/\D/g,"");if(d.startsWith("00"))d=d.slice(2);if(d.length<=10&&d.startsWith("3"))d="39"+d;return d.startsWith("393")?"https://wa.me/"+d:null};
 const mapLink=a=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(a+", Chiavari");
-function toast(msg,kind="",onClick){const t=document.createElement("div");t.className="toast "+kind;t.innerHTML=msg;t.onclick=()=>{onClick&&onClick();t.remove()};$("#toasts").prepend(t);setTimeout(()=>{t.classList.add("out");setTimeout(()=>t.remove(),400)},onClick?7000:3500)}
+function toast(msg,kind="",onClick){if(kind==="bad")logErr("Messaggio di errore mostrato: "+String(msg).replace(/<[^>]+>/g,""),null,{tipo:"avviso"});const t=document.createElement("div");t.className="toast "+kind;t.innerHTML=msg;t.onclick=()=>{onClick&&onClick();t.remove()};$("#toasts").prepend(t);setTimeout(()=>{t.classList.add("out");setTimeout(()=>t.remove(),400)},onClick?7000:3500)}
 document.addEventListener("pointerdown",e=>{const b=e.target.closest(".btn");if(!b)return;const r=b.getBoundingClientRect(),s=Math.max(r.width,r.height),sp=document.createElement("span");sp.className="rip";sp.style.cssText=`width:${s}px;height:${s}px;left:${e.clientX-r.left-s/2}px;top:${e.clientY-r.top-s/2}px`;b.appendChild(sp);setTimeout(()=>sp.remove(),600)});
 $$("[data-eye]").forEach(b=>b.onclick=()=>{const i=document.getElementById(b.dataset.eye);i.type=i.type==="password"?"text":"password"});
 function beep(){try{const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.type="sine";o.frequency.setValueAtTime(880,a.currentTime);o.frequency.setValueAtTime(1320,a.currentTime+.12);g.gain.setValueAtTime(.0001,a.currentTime);g.gain.exponentialRampToValueAtTime(.2,a.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+.4);o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+.42)}catch(e){}if(navigator.vibrate)navigator.vibrate([80,40,80])}
@@ -453,7 +469,7 @@ async function boot(){
  const {data:{user}}=await sb.auth.getUser();if(!user)return show("login");
  const {data:me}=await sb.from("bk_staff").select("*").eq("user_id",user.id).maybeSingle();
  if(!me){await sb.auth.signOut();$("#lgErr").textContent="Questo account non è abilitato.";return show("login")}
- S.me=me;$("#whoD").textContent=me.username;show("app");
+ S.me=me;$("#whoD").textContent=me.username+(me.role==="tecnico"?" · Tecnico":"");document.body.classList.toggle("is-tec",me.role==="tecnico");show("app");
  renderNav();await loadAll();subscribe();route();
  if("serviceWorker" in navigator){navigator.serviceWorker.register("../sw.js",{scope:"../"}).catch(()=>{});navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.go){location.hash=e.data.go.replace(/^#?/,"#").replace(/^#\.?\/?#?/,"#")}})}
 }
@@ -463,6 +479,7 @@ async function loadAll(){
  const from=new Date(Date.now()-120*864e5).toISOString();
  const [r,e,s,cl,jb]=await Promise.all([sb.from("bk_requests").select("*").order("created_at",{ascending:false}).limit(500),sb.from("bk_events").select("*, bk_reminders(minutes_before), bk_event_files(*)").gte("starts_at",from).order("starts_at").limit(2000),sb.from("bk_settings").select("*"),sb.from("bk_clients").select("*").order("nome").limit(5000),sb.from("bk_jobs").select("*").order("created_at",{ascending:false}).limit(5000)]);
  S.reqs=r.data||[];S.evs=e.data||[];S.clients=cl.data||[];S.jobs=jb.data||[];(s.data||[]).forEach(x=>{if(x.name==="stato")S.stato=x.value;if(x.name==="orari")S.orari=x.value});
+ if(S.me&&S.me.role==="tecnico"){const {data}=await sb.from("bk_errors").select("*").order("last_at",{ascending:false}).limit(500);S.errs=data||[]}
  badge();
 }
 let ch;function subscribe(){if(ch)return;ch=sb.channel("bk-admin").on("postgres_changes",{event:"*",schema:"public",table:"bk_requests"},p=>{
@@ -474,19 +491,20 @@ let ch;function subscribe(){if(ch)return;ch=sb.channel("bk-admin").on("postgres_
   if(!$("#sheet").classList.contains("on")&&(S.view==="agenda"||S.view==="home"))render();
  }).on("postgres_changes",{event:"*",schema:"public",table:"bk_clients"},p=>{syncArr(S.clients,p);S.clients.sort((a,b)=>a.nome.localeCompare(b.nome,"it"));liveRender(["clienti","lavori"])})
  .on("postgres_changes",{event:"*",schema:"public",table:"bk_jobs"},p=>{syncArr(S.jobs,p);liveRender(["clienti","lavori"])})
+ .on("postgres_changes",{event:"*",schema:"public",table:"bk_errors"},p=>{if(S.me.role!=="tecnico")return;const nuovo=p.eventType==="INSERT"||(p.eventType==="UPDATE"&&p.new.count>(S.errs.find(x=>x.id===p.new.id)||{}).count);syncArr(S.errs,p);S.errs.sort((a,b)=>new Date(b.last_at)-new Date(a.last_at));badge(true);if(nuovo&&p.new&&!p.new.resolved)toast(`🐞 <div><b>Nuovo errore (${esc(p.new.source)})</b><br><span class="muted">${esc(String(p.new.message).slice(0,90))}</span></div>`,"",()=>{location.hash="tecnico"});liveRender(["tecnico"])})
  .subscribe()}
 function syncArr(arr,p){if(p.eventType==="DELETE"){const i=arr.findIndex(x=>x.id===p.old.id);if(i>=0)arr.splice(i,1)}else{const i=arr.findIndex(x=>x.id===p.new.id);if(i>=0)arr[i]={...arr[i],...p.new};else arr.unshift(p.new)}}
 function liveRender(views){if(!$("#sheet").classList.contains("on")&&views.includes(S.view))render()}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.me)loadAll().then(()=>{if(!$("#sheet").classList.contains("on"))render()})});
-function badge(bump){const n=S.reqs.filter(r=>r.stato==="nuova").length;$$(".bdg-req").forEach(b=>{b.textContent=n||"";if(bump){b.classList.remove("bump");void b.offsetWidth;b.classList.add("bump")}});if(navigator.setAppBadge){n?navigator.setAppBadge(n).catch(()=>{}):navigator.clearAppBadge().catch(()=>{})}}
+function badge(bump){const ne=S.errs.filter(e=>!e.resolved).length;$$(".bdg-err").forEach(b=>{b.textContent=ne||""});const n=S.reqs.filter(r=>r.stato==="nuova").length;$$(".bdg-req").forEach(b=>{b.textContent=n||"";if(bump){b.classList.remove("bump");void b.offsetWidth;b.classList.add("bump")}});if(navigator.setAppBadge){n?navigator.setAppBadge(n).catch(()=>{}):navigator.clearAppBadge().catch(()=>{})}}
 
 /* ---------- nav / router ---------- */
 const NAV=[["home","Home",IC.home],["richieste","Richieste",IC.inbox],["agenda","Agenda",IC.cal],["clienti","Clienti",IC.users],["lavori","Lavori",IC.tool],["impostazioni","Impostazioni",IC.gear]];
-function renderNav(){const h=NAV.map(([k,t,i])=>`<a class="nb" href="#${k}" data-k="${k}">${I(i)}<span>${t}</span>${k==="richieste"?'<span class="bdg bdg-req"></span>':""}</a>`).join("");$("#navD").innerHTML=h;$("#navM").innerHTML=h.replace("Impostazioni","Opzioni");badge()}
+function renderNav(){const nav=S.me&&S.me.role==="tecnico"?[...NAV.slice(0,5),["tecnico","Tecnico",IC.bug],NAV[5]]:NAV;const h=nav.map(([k,t,i])=>`<a class="nb" href="#${k}" data-k="${k}">${I(i)}<span>${t}</span>${k==="richieste"?'<span class="bdg bdg-req"></span>':k==="tecnico"?'<span class="bdg bdg-err"></span>':""}</a>`).join("");$("#navD").innerHTML=h;$("#navM").innerHTML=h.replace("Impostazioni","Opzioni");badge()}
 addEventListener("hashchange",route);
-function route(){const [v,id]=(location.hash.slice(1)||"home").split("/");S.view=NAV.some(n=>n[0]===v)?v:"home";$$(".nb").forEach(n=>n.classList.toggle("on",n.dataset.k===S.view));render();window.scrollTo({top:0});
+function route(){const [v,id]=(location.hash.slice(1)||"home").split("/");S.view=NAV.some(n=>n[0]===v)||(v==="tecnico"&&S.me&&S.me.role==="tecnico")?v:"home";$$(".nb").forEach(n=>n.classList.toggle("on",n.dataset.k===S.view));render();window.scrollTo({top:0});
  if(id&&v==="richieste")setTimeout(()=>openReq(id),250);if(id&&v==="agenda"){const e=S.evs.find(x=>x.id===id);if(e)setTimeout(()=>openEv(e),250)}}
-function render(flashId){const m=$("#main");m.innerHTML=`<div class="view">${({home:vHome,richieste:vReq,agenda:vAg,clienti:vCli,lavori:vJob,impostazioni:vSet})[S.view]()}</div>`;bind[S.view]&&bind[S.view](flashId);$$("[data-n]").forEach(countUp)}
+function render(flashId){const m=$("#main");m.innerHTML=`<div class="view">${({home:vHome,richieste:vReq,agenda:vAg,clienti:vCli,lavori:vJob,impostazioni:vSet,tecnico:vTec})[S.view]()}</div>`;bind[S.view]&&bind[S.view](flashId);$$("[data-n]").forEach(countUp)}
 const bind={};
 $("#fab").onclick=()=>S.view==="clienti"?editCli(null):S.view==="lavori"?editJob(null):openEv(null);
 
@@ -860,6 +878,62 @@ function autocomplete(inp,list,source,onPick){let items=[],sel=-1;
  inp.addEventListener("keydown",e=>{if(!items.length)return;if(e.key==="ArrowDown"){sel=(sel+1)%items.length;draw();e.preventDefault()}else if(e.key==="ArrowUp"){sel=(sel-1+items.length)%items.length;draw();e.preventDefault()}else if(e.key==="Enter"&&sel>=0){onPick(items[sel]);items=[];draw();e.preventDefault()}else if(e.key==="Escape"){items=[];draw()}});
  list.addEventListener("pointerdown",e=>{const b=e.target.closest("button");if(!b)return;e.preventDefault();onPick(items[+b.dataset.i]);items=[];draw()});
  inp.addEventListener("blur",()=>setTimeout(()=>{items=[];draw()},150));
+}
+
+/* ---------- AREA TECNICO ---------- */
+const SRC={sito:["🌐","Sito"],admin:["🛠","Admin"],server:["⚙️","Server"]};
+function errItem(e){return `<div class="item ${e.resolved?"":"new"}" data-err="${e.id}"><div class="av" style="font-size:20px">${SRC[e.source]?.[0]||"🐞"}</div><div style="min-width:0;flex:1"><div class="tt">${esc(String(e.message).slice(0,140))}</div><div class="ds">${esc(SRC[e.source]?.[1]||e.source)} · ${esc(e.url||"")}${e.username?" · 👤 "+esc(e.username):""}</div></div><div class="meta"><span>${ago(e.last_at)}</span><span class="tag ${e.resolved?"cs-saldato":"urg"}"><i></i>${e.resolved?"Risolto":"×"+e.count}</span></div></div>`}
+function vTec(){
+ const f=S.ef,src=S.es;const L=S.errs.filter(e=>(f==="tutti"||(f==="aperti"?!e.resolved:e.resolved))&&(src==="tutte"||e.source===src));
+ const open=S.errs.filter(e=>!e.resolved);
+ return `<div class="top"><div><h1>Area <span class="gold">Tecnico</span></h1><div class="sub">Stato del sistema ed errori raccolti dal sito, dall'Admin e dal server</div></div><div><button class="btn btn-ghost" id="tRefresh">↻ Aggiorna</button></div></div>
+ <div class="hint">🛠 Sei entrato come <b>Tecnico</b>: vedi e puoi usare tutta l'area Admin del titolare, più questa sezione. Gli errori arrivano qui in tempo reale.</div>
+ <div class="kpis stag" id="tKpi"><div class="kpi"><b data-n="${open.length}">0</b><span>Errori aperti</span></div><div class="kpi"><b id="kCron">…</b><span>Controllo ogni minuto</span></div><div class="kpi"><b id="kDev">…</b><span>Dispositivi con notifiche</span></div><div class="kpi"><b id="kVer" style="font-size:20px">…</b><span>Versione app</span></div></div>
+ <div class="two">
+  <div class="panel"><div class="ph"><div><h3>🐞 Errori</h3><span class="muted" style="font-size:14px">Uguali raggruppati con il numero di volte</span></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-ghost btn-sm" id="tCopyAll">📋 Copia aperti</button><button class="btn btn-ghost btn-sm" id="tTest">🧪 Prova</button></div></div>
+   <div class="toolbar"><div class="chips" id="tF">${[["aperti","Aperti"],["risolti","Risolti"],["tutti","Tutti"]].map(([k,t])=>`<button class="chip ${f===k?"on":""}" data-v="${k}">${t}</button>`).join("")}</div><div class="chips" id="tS">${[["tutte","Tutte le fonti"],["sito","🌐 Sito"],["admin","🛠 Admin"],["server","⚙️ Server"]].map(([k,t])=>`<button class="chip ${src===k?"on":""}" data-v="${k}">${t}</button>`).join("")}</div></div>
+   <div class="list stag">${L.length?L.map(errItem).join(""):empty(f==="aperti"?"Nessun errore aperto 🎉":"Nessun errore","Quando qualcosa non funziona sul sito, nell'Admin o sul server, compare qui con tutti i dettagli.")}</div>
+   ${S.errs.some(e=>e.resolved)?`<div style="text-align:right;margin-top:12px"><button class="btn btn-red btn-sm" id="tClear">${I(IC.trash)}Elimina tutti i risolti</button></div>`:""}</div>
+  <div class="grid" style="align-content:start">
+   <div class="panel"><h3>📊 Dati</h3><div id="tCounts" class="tgrid muted">Caricamento…</div></div>
+   <div class="panel"><h3>👥 Account</h3><div id="tAcc" class="muted">…</div></div>
+   <div class="panel"><h3>🔔 Dispositivi notifiche</h3><div id="tDev" class="muted">…</div></div>
+   <div class="panel"><h3>💻 Questo dispositivo</h3><dl class="kv" style="font-size:13.5px"><dt>Browser</dt><dd>${esc(navigator.userAgent)}</dd><dt>Schermo</dt><dd>${innerWidth}×${innerHeight} · ${devicePixelRatio}x</dd><dt>Modalità</dt><dd>${standalone?"App installata":"Browser"}</dd><dt>Notifiche</dt><dd>${"Notification" in window?Notification.permission:"non supportate"}</dd><dt>Face ID</dt><dd>${bioId()?"attivo":"non attivo"}</dd><dt>Tema</dt><dd>${isDark()?"scuro":"chiaro"}</dd></dl></div>
+  </div>
+ </div>`}
+bind.tecnico=async()=>{
+ $("#tF").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;S.ef=b.dataset.v;render()};
+ $("#tS").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;S.es=b.dataset.v;render()};
+ $$("[data-err]").forEach(el=>el.onclick=()=>openErr(el.dataset.err));
+ $("#tRefresh").onclick=async()=>{await loadAll();render();toast("Aggiornato")};
+ $("#tTest").onclick=async()=>{logErr("Errore di prova dall'Admin (pulsante Prova dell'area Tecnico)",new Error("prova").stack,{prova:true});try{await api("test_error")}catch(e){}toast("🧪 Inviati 2 errori di prova (Admin e Server): arrivano tra un attimo")};
+ $("#tCopyAll").onclick=()=>copyText(S.errs.filter(e=>!e.resolved).map(errText).join("\n\n————————\n\n")||"Nessun errore aperto");
+ $("#tClear")&&($("#tClear").onclick=async()=>{if(!confirm("Eliminare tutti gli errori risolti?"))return;await sb.from("bk_errors").delete().eq("resolved",true);S.errs=S.errs.filter(e=>!e.resolved);render()});
+ try{const v=(await caches.keys()).find(k=>k.startsWith("bk-"));$("#kVer").textContent=v||"—"}catch(e){$("#kVer").textContent="—"}
+ const {data:d,error}=await sb.rpc("bk_diag");if(error||!d){$("#tCounts").textContent="Impossibile leggere lo stato: "+(error&&error.message);return}
+ const c=d.conteggi||{};const lab={richieste:"Richieste",richieste_nuove:"Richieste nuove",impegni:"Impegni in agenda",promemoria_in_attesa:"Promemoria in attesa",allegati:"Allegati",clienti:"Clienti",lavori:"Lavori",dispositivi_notifiche:"Dispositivi notifiche",visite_7gg:"Visite (7 giorni)",errori_aperti:"Errori aperti"};
+ $("#tCounts").innerHTML=Object.entries(lab).map(([k,t])=>`<div><b>${c[k]??"—"}</b><span>${t}</span></div>`).join("");$("#tCounts").classList.remove("muted");
+ const cr=d.cron;$("#kCron").innerHTML=cr?(cr.stato==="succeeded"?`<span style="color:var(--ok)">OK</span>`:`<span style="color:var(--err)">${esc(cr.stato)}</span>`):"—";$("#kCron").title=cr?("Ultimo: "+new Date(cr.inizio).toLocaleString("it-IT")+(d.cron_errori_24h?" · errori 24h: "+d.cron_errori_24h:"")):"";
+ if(d.cron_errori_24h)$("#kCron").insertAdjacentHTML("afterend",`<span style="color:var(--err)">${d.cron_errori_24h} falliti nelle ultime 24 h</span><br>`);
+ $("#kDev").textContent=(d.dispositivi||[]).length;
+ $("#tAcc").innerHTML=(d.account||[]).map(a=>`<div class="srow"><div class="t"><b>${esc(a.username)}</b> <span class="tag">${a.ruolo==="tecnico"?"🛠 Tecnico":"👑 Titolare"}</span><small>${a.attivo?(a.ultimo_accesso?"Ultimo accesso: "+new Date(a.ultimo_accesso).toLocaleString("it-IT"):"Mai entrato"):"Account non attivo"}</small></div></div>`).join("");$("#tAcc").classList.remove("muted");
+ $("#tDev").innerHTML=(d.dispositivi||[]).map(x=>`<div class="srow"><div class="t"><b>${esc(x.utente||"?")}</b><small>${esc(x.ua||"")}<br>Registrato ${new Date(x.creato).toLocaleDateString("it-IT")} · ultimo invio riuscito: ${x.ultimo_invio_ok?new Date(x.ultimo_invio_ok).toLocaleString("it-IT"):"mai"}</small></div></div>`).join("")||"Nessun dispositivo: nessuno ha ancora attivato le notifiche.";$("#tDev").classList.remove("muted");
+};
+function errText(e){return `[${(SRC[e.source]||[,e.source])[1]}] ${e.message}
+Volte: ${e.count} · Prima: ${new Date(e.created_at).toLocaleString("it-IT")} · Ultima: ${new Date(e.last_at).toLocaleString("it-IT")}
+Pagina: ${e.url||"—"} · Utente: ${e.username||"—"}
+Dispositivo: ${e.ua||"—"}${e.extra?"\nDettagli: "+JSON.stringify(e.extra):""}${e.stack?"\nStack:\n"+e.stack:""}`}
+async function copyText(t){try{await navigator.clipboard.writeText(t);toast("📋 Copiato: puoi incollarlo nella chat per farlo sistemare","gold")}catch(e){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();document.execCommand("copy");a.remove();toast("📋 Copiato","gold")}}
+function openErr(id){const e=S.errs.find(x=>x.id===id);if(!e)return;
+ sheet(`<div class="grab"></div><div class="sh"><div><div class="muted" style="font-size:13px">${SRC[e.source]?.[0]||""} ${esc(SRC[e.source]?.[1]||e.source)} · ${e.count} volt${e.count===1?"a":"e"}</div><h2 style="font-size:20px;line-height:1.3">${esc(e.message)}</h2></div><button class="x" data-close>${I(IC.x)}</button></div>
+ <dl class="kv" style="font-size:14px"><dt>Prima volta</dt><dd>${new Date(e.created_at).toLocaleString("it-IT")}</dd><dt>Ultima volta</dt><dd>${new Date(e.last_at).toLocaleString("it-IT")}</dd><dt>Pagina</dt><dd>${esc(e.url||"—")}</dd><dt>Utente</dt><dd>${esc(e.username||"visitatore / server")}</dd><dt>Dispositivo</dt><dd>${esc(e.ua||"—")}</dd>${e.extra?`<dt>Dettagli</dt><dd><code>${esc(JSON.stringify(e.extra,null,1))}</code></dd>`:""}</dl>
+ ${e.stack?`<div class="lbl">Stack</div><pre class="stack">${esc(e.stack)}</pre>`:""}
+ <label class="fld" style="margin-top:12px"><textarea id="erNote" placeholder=" ">${esc(e.note||"")}</textarea><span>Note del tecnico</span></label>
+ <div class="acts"><button class="btn btn-red btn-sm" id="erDel">${I(IC.trash)}Elimina</button><span class="sp"></span><button class="btn btn-ghost" id="erCopy">📋 Copia</button><button class="btn btn-gold" id="erRes">${e.resolved?"↺ Riapri":"✓ Segna risolto"}</button></div>`);
+ $("#erNote").onblur=ev=>sb.from("bk_errors").update({note:ev.target.value}).eq("id",id).then(()=>{e.note=ev.target.value});
+ $("#erCopy").onclick=()=>copyText(errText(e));
+ $("#erRes").onclick=async()=>{const v=!e.resolved;const {error}=await sb.from("bk_errors").update({resolved:v,resolved_at:v?new Date().toISOString():null}).eq("id",id);if(error)return toast("Errore: riprova","bad");e.resolved=v;closeSheet();badge();render();toast(v?"✓ Segnato come risolto":"Riaperto")};
+ $("#erDel").onclick=async()=>{await sb.from("bk_errors").delete().eq("id",id);S.errs=S.errs.filter(x=>x.id!==id);closeSheet();badge();render()};
 }
 /* ---------- IMPOSTAZIONI ---------- */
 function vSet(){
