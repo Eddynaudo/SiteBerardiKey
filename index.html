@@ -135,7 +135,9 @@ body.menu #mMenu a{transform:none;opacity:1}
 .keyart .ring::after{content:"";position:absolute;top:-5px;left:50%;width:10px;height:10px;border-radius:50%;background:var(--gold2);box-shadow:0 0 18px var(--gold2)}
 @keyframes spin{to{transform:rotate(360deg)}}
 .keyart svg{position:absolute;inset:0;width:100%;height:100%}
-.keyart .k{transform-origin:50% 50%;animation:keyIn 2.2s .3s var(--ease) both}
+#lockArt{animation:lockIn 1.4s .2s var(--ease) both}
+@keyframes lockIn{from{opacity:0;transform:scale(.85) translateY(20px)}to{opacity:1;transform:none}}
+#keyart{cursor:pointer}
 @keyframes keyIn{0%{transform:translateX(-30%) rotate(-30deg);opacity:0}60%{opacity:1}100%{transform:none;opacity:1}}
 .keyart .draw{stroke-dasharray:1200;stroke-dashoffset:1200;animation:draw 2.6s .4s var(--ease) forwards}
 @keyframes draw{to{stroke-dashoffset:0}}
@@ -383,19 +385,32 @@ footer h4{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(
     </div>
     <div class="keyart" id="keyart" aria-hidden="true">
       <div class="ring"></div><div class="ring r2"></div>
-      <svg viewBox="0 0 500 500">
+      <svg viewBox="0 0 500 500" id="lockArt" style="overflow:visible">
         <defs>
-          <linearGradient id="brass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1d57a"/><stop offset=".45" stop-color="#c9a227"/><stop offset="1" stop-color="#7a5f0c"/></linearGradient>
-          <linearGradient id="sh" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".8"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-          <clipPath id="kc"><path d="M206 236h214c8 0 14 6 14 14s-6 14-14 14h-30v44h-18v-26h-16v32h-18v-20h-16v34h-22v-64h-94z"/></clipPath>
+          <linearGradient id="la-brass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3d97f"/><stop offset=".45" stop-color="#c9a227"/><stop offset="1" stop-color="#7a5f0c"/></linearGradient>
+          <linearGradient id="la-brass2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3c255"/><stop offset="1" stop-color="#9a7a14"/></linearGradient>
+          <linearGradient id="la-steel" x1="0" x2="1"><stop offset="0" stop-color="#7d776d"/><stop offset=".5" stop-color="#e6e1d8"/><stop offset="1" stop-color="#6f6a62"/></linearGradient>
+          <linearGradient id="la-dark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5a4a1c"/><stop offset="1" stop-color="#2a2312"/></linearGradient>
+          <radialGradient id="la-glow"><stop offset="0" stop-color="#f3d97f" stop-opacity=".9"/><stop offset="1" stop-color="#f3d97f" stop-opacity="0"/></radialGradient>
+          <linearGradient id="la-sh" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+          <clipPath id="la-bodyclip"><rect x="160" y="222" width="180" height="156" rx="28"/></clipPath>
         </defs>
-        <g class="k" id="heroKey">
-          <g id="keyShape"><path d="M206 236h214c8 0 14 6 14 14s-6 14-14 14h-30v44h-18v-26h-16v32h-18v-20h-16v34h-22v-64h-94z"/></g>
-          <use href="#keyShape" fill="url(#brass)"/>
-          <path class="draw" fill="none" stroke="#f6f0e4" stroke-opacity=".4" stroke-width="1.2" d="M206 236h214c8 0 14 6 14 14s-6 14-14 14h-30v44h-18v-26h-16v32h-18v-20h-16v34h-22v-64h-94"/>
-          <g clip-path="url(#kc)"><rect x="60" y="150" width="60" height="220" fill="url(#sh)"><animate attributeName="x" from="160" to="470" dur="3.5s" begin="2.6s" repeatCount="indefinite"/></rect></g>
-          <image href="img/bow.png" x="82" y="154" width="140" height="192"/>
+        <g id="la-gears"></g>
+        <g id="la-inner"></g>
+        <g class="la-part" data-v="0,-78,0"><path id="la-shackle" d="M196 236 V170 a54 54 0 0 1 108 0 V236" fill="none" stroke="url(#la-steel)" stroke-width="26" stroke-linecap="round"/><path d="M196 236 V170 a54 54 0 0 1 108 0 V236" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="4" stroke-linecap="round" transform="translate(-6 0)"/></g>
+        <g class="la-part" data-v="0,34,0">
+          <rect x="160" y="222" width="180" height="156" rx="28" fill="url(#la-brass)" stroke="#7a5f0c" stroke-width="1.5"/>
+          <rect x="172" y="234" width="156" height="132" rx="20" fill="none" stroke="#fff" stroke-opacity=".22"/>
+          <g clip-path="url(#la-bodyclip)"><rect id="la-shine" x="80" y="200" width="50" height="200" fill="url(#la-sh)" transform="skewX(-18)"/></g>
+          <circle cx="250" cy="300" r="40" fill="url(#la-dark)" opacity=".55"/>
         </g>
+        <g class="la-part" data-v="-150,70,-160">
+          <circle cx="250" cy="300" r="34" fill="url(#la-steel)" stroke="#5a554d"/>
+          <circle cx="250" cy="300" r="26" fill="none" stroke="#fff" stroke-opacity=".35"/>
+          <path d="M250 286 a8 8 0 0 1 5 14 l3 14 h-16 l3 -14 a8 8 0 0 1 5 -14z" fill="#1d1a15"/>
+          <circle id="la-glowc" cx="250" cy="300" r="46" fill="url(#la-glow)" opacity="0"/>
+        </g>
+        <g id="la-screws"></g>
       </svg>
     </div>
   </div>
@@ -623,8 +638,55 @@ let dustC="#b48c10";const setDust=()=>dustC=getComputedStyle(document.documentEl
  rs();addEventListener("resize",rs);c.parentElement.addEventListener("pointermove",e=>{const r=c.getBoundingClientRect(),d=Math.min(devicePixelRatio,2);mx=(e.clientX-r.left)*d;my=(e.clientY-r.top)*d});
  let vis=true;new IntersectionObserver(e=>vis=e[0].isIntersecting).observe(c);
  const f=()=>{requestAnimationFrame(f);if(!vis)return;x.clearRect(0,0,w,h);for(const p of ps){p.t+=.02;const dx=p.x-mx,dy=p.y-my,dd=dx*dx+dy*dy;if(dd<14000){p.x+=dx*.02;p.y+=dy*.02}p.x+=p.vx;p.y+=p.vy;if(p.y<-5){p.y=h+5;p.x=Math.random()*w}if(p.x<-5)p.x=w+5;if(p.x>w+5)p.x=-5;x.globalAlpha=p.a*(.6+.4*Math.sin(p.t));x.fillStyle=dustC;x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()}};f()})();
-/* chiave hero segue il mouse */
-(()=>{const k=$("#keyart");if(reduce||!matchMedia("(pointer:fine)").matches)return;addEventListener("pointermove",e=>{const dx=e.clientX/innerWidth-.5,dy=e.clientY/innerHeight-.5;k.style.transform=`perspective(900px) rotateY(${dx*14}deg) rotateX(${-dy*12}deg)`})})();
+/* serratura e ingranaggi che si scompongono */
+(()=>{
+ const NS="http://www.w3.org/2000/svg",svg=$("#lockArt");if(!svg)return;
+ const el=(t,a,p)=>{const n=document.createElementNS(NS,t);for(const k in a)n.setAttribute(k,a[k]);p.appendChild(n);return n};
+ const gearPath=(r,n,h)=>{let d="";const ri=r-h;for(let i=0;i<n;i++){const a=i/n*Math.PI*2,s=Math.PI*2/n;const pts=[[ri,a],[r,a+s*.18],[r,a+s*.48],[ri,a+s*.66]];pts.forEach(([rr,aa],k)=>{d+=(i===0&&k===0?"M":"L")+(rr*Math.cos(aa)).toFixed(1)+" "+(rr*Math.sin(aa)).toFixed(1)});const a2=a+s;d+=`A${ri} ${ri} 0 0 1 ${(ri*Math.cos(a2)).toFixed(1)} ${(ri*Math.sin(a2)).toFixed(1)}`}return d+"Z"};
+ // ingranaggi: [cx,cy,r,denti,velocità,esplosione dx,dy, colore]
+ const G=[[338,318,96,18,.35,62,58,"url(#la-brass2)"],[150,336,64,12,-.53,-100,60,"url(#la-brass)"],[366,160,44,9,-.76,70,-80,"url(#la-steel)"],[128,190,34,8,1,-80,-70,"url(#la-brass2)"]];
+ const gears=G.map(([cx,cy,r,n,sp,dx,dy,f])=>{const g=el("g",{},$("#la-gears"));const rot=el("g",{},g);
+  el("path",{d:gearPath(r,n,r*.17),fill:f,stroke:"#6b540c","stroke-width":1.2,opacity:.95},rot);
+  el("circle",{r:r*.62,fill:"none",stroke:"#6b540c","stroke-opacity":.5,"stroke-width":1.2},rot);
+  for(let k=0;k<5;k++){const a=k/5*Math.PI*2;el("circle",{cx:(Math.cos(a)*r*.4).toFixed(1),cy:(Math.sin(a)*r*.4).toFixed(1),r:r*.11,fill:"#14120f","fill-opacity":.35},rot)}
+  el("circle",{r:r*.16,fill:"#2a2312",stroke:"#e3c255","stroke-width":2},rot);
+  return {g,rot,cx,cy,sp,dx,dy}});
+ // parti interne (nascoste nel corpo quando è montato): pistoncini e molle
+ const inner=$("#la-inner"),parts=[];
+ [-44,-22,0,22,44].forEach((x,i)=>{const L=[26,18,30,22,16][i];
+  const pg=el("g",{},inner);el("rect",{x:250+x-6,y:262,width:12,height:L,rx:5,fill:"url(#la-brass)",stroke:"#7a5f0c","stroke-width":.8},pg);
+  el("rect",{x:250+x-6,y:262-24,width:12,height:22,rx:5,fill:"url(#la-steel)",stroke:"#5a554d","stroke-width":.8},pg);
+  parts.push({g:pg,dx:x*2.6,dy:-170-Math.abs(x)*.6+(i%2)*18,r:(i-2)*28});
+  const sg=el("g",{},inner);let d=`M${250+x} 252`;for(let k=1;k<=7;k++)d+=` L${250+x+(k%2?-6:6)} ${252-k*3.4}`;el("path",{d,fill:"none",stroke:"#9a948a","stroke-width":2},sg);
+  parts.push({g:sg,dx:x*3.6,dy:-215-(i%2)*24,r:(2-i)*40})});
+ // viti
+ [[178,240],[322,240],[178,360],[322,360]].forEach(([x,y],i)=>{const g=el("g",{},$("#la-screws"));el("circle",{cx:x,cy:y,r:6.5,fill:"url(#la-steel)",stroke:"#5a554d"},g);el("path",{d:`M${x-4} ${y}h8M${x} ${y-4}v8`,stroke:"#3a362f","stroke-width":1.4},g);const vx=x<250?-1:1,vy=y<300?-1:1;parts.push({g,dx:vx*120,dy:vy*95,r:vx*300,cx:x,cy:y})});
+ const fixed=[...svg.querySelectorAll(".la-part")].map(g=>{const [dx,dy,r]=g.dataset.v.split(",").map(Number);return {g,dx,dy,r}});
+ const all=[...fixed,...parts];
+ const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+ const CYC=7600;let hover=0,hv=0,t0=performance.now(),last=0,vis=true,clicked=false;
+ const art=$("#keyart");art.addEventListener("pointerenter",()=>hover=1);art.addEventListener("pointerleave",()=>hover=0);art.addEventListener("click",()=>hover=hover?0:1);
+ new IntersectionObserver(e=>vis=e[0].isIntersecting).observe(art);
+ const glow=$("#la-glowc"),shine=$("#la-shine");
+ function frame(now){
+  requestAnimationFrame(frame);if(!vis)return;
+  const t=(now-t0)%CYC/CYC;let e;
+  if(t<.18)e=0;else if(t<.34)e=ease((t-.18)/.16);else if(t<.62)e=1;else if(t<.78)e=1-ease((t-.62)/.16);else e=0;
+  hv+=(hover-hv)*.08;e=Math.max(e,hv);
+  const fl=Math.sin(now/600)*e;
+  all.forEach((p,k)=>{const x=p.dx*e,y=p.dy*e+fl*(3+k%3*2),r=p.r*e;
+   const c=p.cx!=null?`${p.cx} ${p.cy}`:"250 300";p.g.setAttribute("transform",`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${r.toFixed(1)} ${c})`)});
+  const sec=now/1000;
+  gears.forEach(G=>{G.g.setAttribute("transform",`translate(${(G.cx+G.dx*e).toFixed(1)} ${(G.cy+G.dy*e+fl*4).toFixed(1)})`);G.rot.setAttribute("transform",`rotate(${(sec*G.sp*40*(1+e*1.5))%360})`)});
+  // clic al rimontaggio
+  if(e<.02&&last>=.02){glow.animate([{opacity:0},{opacity:1},{opacity:0}],{duration:700});art.animate([{transform:art.style.transform+" scale(1)"},{transform:art.style.transform+" scale(1.035)"},{transform:art.style.transform+" scale(1)"}],{duration:380})}
+  last=e;
+  shine.setAttribute("x",(-40+((now/12)%420)).toFixed(0));
+ }
+ if(reduce){all.forEach(p=>p.g.removeAttribute("transform"));gears.forEach(G=>G.g.setAttribute("transform",`translate(${G.cx} ${G.cy})`));return}
+ requestAnimationFrame(frame);
+ if(matchMedia("(pointer:fine)").matches)addEventListener("pointermove",ev=>{const dx=ev.clientX/innerWidth-.5,dy=ev.clientY/innerHeight-.5;art.style.transform=`perspective(900px) rotateY(${dx*12}deg) rotateX(${-dy*10}deg)`});
+})();
 
 /* ---------- serratura che si apre scorrendo ---------- */
 (()=>{
