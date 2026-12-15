@@ -273,6 +273,16 @@ main{padding:28px clamp(16px,3vw,40px) 120px;max-width:1200px;width:100%}
 .mini3 span{font-size:12px;color:var(--muted)}
 .fld.rest{border:1px dashed var(--line);border-radius:12px;padding:8px 14px;display:flex;flex-direction:column;justify-content:center}
 .fld.rest small{font-size:11.5px;color:var(--muted)}.fld.rest b{font-family:var(--serif);font-size:18px;color:var(--gold2)}
+/* distanza sopralluogo */
+.tag.geo{border-color:var(--gold3);color:var(--gold2);background:color-mix(in srgb,var(--gold) 8%,transparent)}
+.geo-card{border:1px solid var(--gold3);border-radius:14px;padding:14px;background:color-mix(in srgb,var(--gold) 5%,var(--ink));margin-bottom:14px}
+.geo-addr{font-weight:600;margin-bottom:10px}.geo-addr small{display:block;font-weight:400;color:var(--muted);font-size:12.5px;margin-top:2px}
+.geo3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.geo3 div{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--ink2);text-align:center}
+.geo3 b{display:block;font-family:var(--serif);font-size:20px;color:var(--gold2)}.geo3 span{font-size:12px;color:var(--muted)}
+.geo-map{height:190px;border-radius:12px;overflow:hidden;border:1px solid var(--line)}.geo-map iframe{width:100%;height:100%;border:0}
+.geo-fix{display:flex;gap:8px;align-items:center;margin-top:10px}
+@media (max-width:900px){.geo3 b{font-size:16px}.geo3 div{padding:8px 4px}}
 /* area tecnico */
 .tgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
 .tgrid div{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--ink)}
@@ -478,12 +488,12 @@ async function boot(){
 async function loadAll(){
  const from=new Date(Date.now()-120*864e5).toISOString();
  const [r,e,s,cl,jb]=await Promise.all([sb.from("bk_requests").select("*").order("created_at",{ascending:false}).limit(500),sb.from("bk_events").select("*, bk_reminders(minutes_before), bk_event_files(*)").gte("starts_at",from).order("starts_at").limit(2000),sb.from("bk_settings").select("*"),sb.from("bk_clients").select("*").order("nome").limit(5000),sb.from("bk_jobs").select("*").order("created_at",{ascending:false}).limit(5000)]);
- S.reqs=r.data||[];S.evs=e.data||[];S.clients=cl.data||[];S.jobs=jb.data||[];(s.data||[]).forEach(x=>{if(x.name==="stato")S.stato=x.value;if(x.name==="orari")S.orari=x.value});
+ S.reqs=r.data||[];S.evs=e.data||[];S.clients=cl.data||[];S.jobs=jb.data||[];(s.data||[]).forEach(x=>{if(x.name==="lab")S.lab=x.value;if(x.name==="stato")S.stato=x.value;if(x.name==="orari")S.orari=x.value});
  if(S.me&&S.me.role==="tecnico"){const {data}=await sb.from("bk_errors").select("*").order("last_at",{ascending:false}).limit(500);S.errs=data||[]}
  badge();
 }
 let ch;function subscribe(){if(ch)return;ch=sb.channel("bk-admin").on("postgres_changes",{event:"*",schema:"public",table:"bk_requests"},p=>{
-  if(p.eventType==="INSERT"){S.reqs.unshift(p.new);beep();toast(`<span style="font-size:22px">🔑</span><div><b>Nuova richiesta${p.new.urgente?" URGENTE":""}</b><br><span class="muted">${esc(p.new.nome)} · ${esc(p.new.servizio||"")}</span></div>`,"gold",()=>openReq(p.new.id));badge(true);if(S.view==="home"||S.view==="richieste")render(p.new.id)}
+  if(p.eventType==="INSERT"){S.reqs.unshift(p.new);if(p.new.sopralluogo)setTimeout(()=>ensureGeo(S.reqs.find(x=>x.id===p.new.id)),400);beep();toast(`<span style="font-size:22px">🔑</span><div><b>Nuova richiesta${p.new.urgente?" URGENTE":""}</b><br><span class="muted">${esc(p.new.nome)} · ${esc(p.new.servizio||"")}</span></div>`,"gold",()=>openReq(p.new.id));badge(true);if(S.view==="home"||S.view==="richieste")render(p.new.id)}
   else if(p.eventType==="UPDATE"){const i=S.reqs.findIndex(x=>x.id===p.new.id);if(i>=0)S.reqs[i]=p.new;badge()}
   else if(p.eventType==="DELETE"){S.reqs=S.reqs.filter(x=>x.id!==p.old.id);badge()}
  }).on("postgres_changes",{event:"*",schema:"public",table:"bk_events"},p=>{
@@ -568,9 +578,46 @@ function bindStato(){
  $("#stSave").onclick=()=>saveStato(draft,"✅ Stato pubblicato sul sito")}
 async function saveStato(v,msg){const {error}=await sb.from("bk_settings").upsert({name:"stato",value:v,updated_at:new Date().toISOString()});if(error)return toast("Errore nel salvataggio: riprova","bad");S.stato=v;avvisaSito();toast(msg,"gold");if(v.modo!=="normale"){const r=$("#bigSw")?.getBoundingClientRect();r&&burst(r.left+r.width/2,r.top+r.height/2)}render()}
 
+/* ---------- distanza e tempi dal laboratorio (Via Entella 125, Chiavari) ---------- */
+const LAB_ADDR="Via Entella 125, 16043 Chiavari";
+async function photonGeo(q){const r=await fetch("https://photon.komoot.io/api/?limit=1&lat=44.317&lon=9.322&q="+encodeURIComponent(q));if(!r.ok)throw new Error("Ricerca indirizzo non riuscita (HTTP "+r.status+")");const d=await r.json();const f=(d.features||[]).find(x=>x.properties&&x.properties.countrycode==="IT");if(!f)return null;const p=f.properties;return {lat:f.geometry.coordinates[1],lon:f.geometry.coordinates[0],label:[[p.street||p.name,p.housenumber].filter(Boolean).join(" "),[p.postcode,p.city||p.town||p.village].filter(Boolean).join(" ")].filter(Boolean).join(", ")}}
+async function labPos(){if(S.lab&&S.lab.lat)return S.lab;const g=await photonGeo(LAB_ADDR)||await photonGeo("Via Entella, Chiavari");if(!g)throw new Error("Posizione del laboratorio non trovata");S.lab=g;sb.from("bk_settings").upsert({name:"lab",value:g,updated_at:new Date().toISOString()}).then(()=>{});return g}
+async function osrm(a,b){const r=await fetch(`https://router.project-osrm.org/route/v1/driving/${a.lon},${a.lat};${b.lon},${b.lat}?overview=false&alternatives=false`);if(!r.ok)throw new Error("Calcolo percorso non riuscito (HTTP "+r.status+")");const d=await r.json();const x=d.routes&&d.routes[0];if(!x)throw new Error("Percorso non trovato");const min=x.duration/60;
+ // auto: tempo stradale + traffico, semafori e parcheggio; motorino: più agile nel traffico, parcheggia sotto casa
+ return {km:Math.round(x.distance/100)/10,auto:Math.max(1,Math.round(min*1.15+2)),moto:Math.max(1,Math.round(min*.95+1))}}
+const GEOING=new Set();
+async function ensureGeo(r,force,addr){
+ if(GEOING.has(r.id))return;if(!force&&(r.distanza_km!=null||(!r.sopralluogo&&!r.indirizzo)||r.geo_status==="non_trovato"))return;
+ GEOING.add(r.id);
+ try{let pos=(!addr&&r.lat!=null&&r.lon!=null)?{lat:r.lat,lon:r.lon}:null;let norm=null;const a=(addr??r.indirizzo??"").trim();
+  if(!pos){if(!a)return;const g=await photonGeo(/chiavari|lavagna|sestri|rapallo|zoagli|carasco|cogorno|leivi|genova|recco|santa margherita|portofino|ne\b|\d{5}/i.test(a)?a:a+", Chiavari");
+   if(!g){const patch={geo_status:"non_trovato",...(addr?{indirizzo:a}:{})};Object.assign(r,patch);await sb.from("bk_requests").update(patch).eq("id",r.id);return}pos={lat:g.lat,lon:g.lon};norm=g.label}
+  const lab=await labPos();const rt=await osrm(lab,pos);
+  const patch={lat:pos.lat,lon:pos.lon,distanza_km:rt.km,tempo_auto_min:rt.auto,tempo_moto_min:rt.moto,geo_status:"ok",...(norm?{indirizzo_norm:norm}:{}),...(addr?{indirizzo:a}:{})};
+  Object.assign(r,patch);await sb.from("bk_requests").update(patch).eq("id",r.id);
+ }catch(e){logErr("Distanza sopralluogo: "+e.message,e.stack,{richiesta:r.id})}
+ finally{GEOING.delete(r.id);if($("#sheet").classList.contains("on")&&$("#geoBox")&&$("#geoBox").dataset.id===r.id)drawGeo(r);else if(!$("#sheet").classList.contains("on")&&(S.view==="richieste"||S.view==="home"))render()}}
+const navLink=(r,mode)=>{const o=S.lab&&S.lab.lat?S.lab.lat+","+S.lab.lon:encodeURIComponent(LAB_ADDR);const d=r.lat!=null?r.lat+","+r.lon:encodeURIComponent(r.indirizzo||"");return `https://www.google.com/maps/dir/?api=1&origin=${o}&destination=${d}&travelmode=${mode}`};
+function geoTag(r){if(r.distanza_km!=null)return `<span class="tag geo">📍 ${String(r.distanza_km).replace(".",",")} km · 🛵 ${r.tempo_moto_min}′ · 🚗 ${r.tempo_auto_min}′</span>`;if(r.sopralluogo)return `<span class="tag geo">🏠 Sopralluogo</span>`;return ""}
+function drawGeo(r){const b=$("#geoBox");if(!b)return;b.dataset.id=r.id;
+ if(!r.sopralluogo&&!r.indirizzo){b.innerHTML="";return}
+ const head=`<div class="lbl">🏠 ${r.sopralluogo?"Sopralluogo a domicilio":"Indirizzo"}</div>`;
+ if(r.distanza_km==null){b.innerHTML=head+`<div class="geo-card"><div class="geo-addr">${esc(r.indirizzo||"—")}</div><div class="muted" style="font-size:14px">${GEOING.has(r.id)?"⏳ Calcolo di distanza e tempi dal laboratorio…":r.geo_status==="non_trovato"?"⚠️ Indirizzo non trovato sulla mappa: correggilo qui sotto.":"Distanza non ancora calcolata."}</div>${geoFix(r)}</div>`;bindGeo(r);return}
+ const d=.006,bb=[r.lon-d,r.lat-d*.7,r.lon+d,r.lat+d*.7].join(",");
+ b.innerHTML=head+`<div class="geo-card"><div class="geo-addr">${esc(r.indirizzo||"")}${r.indirizzo_norm&&r.indirizzo_norm!==r.indirizzo?`<small>Sulla mappa: ${esc(r.indirizzo_norm)}</small>`:""}</div>
+ <div class="geo3"><div><b>${String(r.distanza_km).replace(".",",")} km</b><span>dal laboratorio</span></div><div><b>🛵 ${r.tempo_moto_min} min</b><span>in motorino</span></div><div><b>🚗 ${r.tempo_auto_min} min</b><span>in auto</span></div></div>
+ <div class="geo-map"><iframe loading="lazy" title="Mappa sopralluogo" src="https://www.openstreetmap.org/export/embed.html?bbox=${bb}&layer=mapnik&marker=${r.lat},${r.lon}"></iframe></div>
+ <div class="acts" style="margin-top:10px"><a class="btn btn-gold btn-sm" target="_blank" href="${navLink(r,"two-wheeler")}">🛵 Naviga in motorino</a><a class="btn btn-ghost btn-sm" target="_blank" href="${navLink(r,"driving")}">🚗 Naviga in auto</a><span class="sp"></span><button class="btn btn-ghost btn-sm" id="geoEdit">✏️ Correggi indirizzo</button></div>
+ <div class="hide" id="geoFixWrap">${geoFix(r)}</div>
+ <div class="muted" style="font-size:12px;margin-top:6px">Tempi stimati da Via Entella 125, senza traffico straordinario.</div></div>`;
+ bindGeo(r)}
+const geoFix=r=>`<div class="geo-fix"><label class="fld" style="margin:0;flex:1"><input id="geoAddr" value="${esc(r.indirizzo||"")}" placeholder=" "><span>Indirizzo corretto (via, civico, comune)</span></label><button class="btn btn-gold btn-sm" id="geoGo">Ricalcola</button></div>`;
+function bindGeo(r){$("#geoEdit")&&($("#geoEdit").onclick=()=>$("#geoFixWrap").classList.toggle("hide"));
+ $("#geoGo")&&($("#geoGo").onclick=async()=>{const v=$("#geoAddr").value.trim();if(v.length<5)return toast("Scrivi l'indirizzo completo","bad");r.distanza_km=null;r.geo_status=null;GEOING.delete(r.id);const p=ensureGeo(r,true,v);drawGeo(r);await p;if(r.distanza_km!=null)toast("📍 Distanza aggiornata","gold")})}
+
 /* ---------- RICHIESTE ---------- */
 const empty=(t,s)=>`<div class="empty">${I(IC.key)}<b>${t}</b><br><span style="font-size:14px">${s}</span></div>`;
-function reqItem(r){return `<div class="item ${r.stato==="nuova"?"new":""}" data-req="${r.id}"><div class="av">${esc((r.nome||"?").trim()[0]?.toUpperCase())}</div><div style="min-width:0;flex:1"><div class="tt">${esc(r.nome)} ${r.urgente?'<span class="tag urg">🚨 Urgente</span>':""}</div><div class="ds"><span class="gold">${esc(r.servizio||"")}</span>${r.messaggio?" · "+esc(r.messaggio):""}</div></div><div class="meta"><span>${ago(r.created_at)}</span><span class="tag s-${r.stato}"><i></i>${RSTATI[r.stato]}</span></div></div>`}
+function reqItem(r){return `<div class="item ${r.stato==="nuova"?"new":""}" data-req="${r.id}"><div class="av">${esc((r.nome||"?").trim()[0]?.toUpperCase())}</div><div style="min-width:0;flex:1"><div class="tt">${esc(r.nome)} ${r.urgente?'<span class="tag urg">🚨 Urgente</span>':""}</div><div class="ds"><span class="gold">${esc(r.servizio||"")}</span>${r.messaggio?" · "+esc(r.messaggio):""}</div>${geoTag(r)?`<div style="margin-top:6px">${geoTag(r)}</div>`:""}</div><div class="meta"><span>${ago(r.created_at)}</span><span class="tag s-${r.stato}"><i></i>${RSTATI[r.stato]}</span></div></div>`}
 function vReq(){
  const cnt=k=>k==="tutte"?S.reqs.length:S.reqs.filter(r=>r.stato===k).length;
  const q=S.rq.toLowerCase();let L=S.reqs.filter(r=>(S.rf==="tutte"||r.stato===S.rf)&&(!q||[r.nome,r.telefono,r.email,r.servizio,r.messaggio,r.indirizzo].join(" ").toLowerCase().includes(q)));
@@ -578,7 +625,7 @@ function vReq(){
  <div class="toolbar"><div class="chips" id="rf">${[["nuova","Nuove"],["in_gestione","In gestione"],["chiusa","Chiuse"],["tutte","Tutte"]].map(([k,t])=>`<button class="chip ${S.rf===k?"on":""}" data-v="${k}">${t} <span class="n">${cnt(k)}</span></button>`).join("")}</div>
  <label class="search">${I(IC.search)}<input id="rq" placeholder="Cerca nome, telefono, servizio…" value="${esc(S.rq)}"></label></div>
  <div class="list stag" id="rlist">${L.length?L.map(reqItem).join(""):empty(S.rf==="nuova"?"Nessuna richiesta nuova 🎉":"Nessuna richiesta","Quando un cliente compila il modulo sul sito la trovi qui e ti arriva la notifica.")}</div>`}
-bind.richieste=fid=>{$("#rf").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;S.rf=b.dataset.v;render()};const i=$("#rq");i.oninput=()=>{S.rq=i.value;const p=i.selectionStart;render();const n=$("#rq");n.focus();n.setSelectionRange(p,p)};bindItems(fid)};
+bind.richieste=fid=>{S.reqs.filter(r=>r.sopralluogo&&r.distanza_km==null&&r.geo_status!=="non_trovato").slice(0,4).forEach(r=>ensureGeo(r));$("#rf").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;S.rf=b.dataset.v;render()};const i=$("#rq");i.oninput=()=>{S.rq=i.value;const p=i.selectionStart;render();const n=$("#rq");n.focus();n.setSelectionRange(p,p)};bindItems(fid)};
 function bindItems(fid){$$("[data-req]").forEach(el=>{el.onclick=()=>openReq(el.dataset.req);if(el.dataset.req===fid)el.classList.add("flash")});$$("[data-ev]").forEach(el=>el.onclick=e=>{const ev=S.evs.find(x=>x.id===el.dataset.ev);if(e.target.closest("[data-qs]"))return quickStato(ev);openEv(ev)})}
 async function openReq(id){
  const r=S.reqs.find(x=>x.id===id);if(!r)return;
@@ -587,17 +634,19 @@ async function openReq(id){
  const wa=waLink(r.telefono),evs=S.evs.filter(e=>e.request_id===id);
  sheet(`<div class="sh"><div><div class="muted" style="font-size:13px">${new Date(r.created_at).toLocaleString("it-IT",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</div><h2>${esc(r.nome)} ${r.urgente?'<span class="tag urg" style="vertical-align:middle">🚨 Urgente</span>':""}</h2></div><button class="x" data-close>${I(IC.x)}</button></div>
  <div class="quick">${r.telefono?`<a href="${telLink(r.telefono)}">${I(IC.phone)}Chiama</a>`:""}${wa?`<a href="${wa}?text=${encodeURIComponent("Buongiorno "+r.nome+", sono Alessandro di Repetto: abbiamo ricevuto la sua richiesta.")}" target="_blank">${I(IC.wa)}WhatsApp</a>`:""}${r.email?`<a href="mailto:${esc(r.email)}?subject=${encodeURIComponent("Repetto – la sua richiesta")}">${I(IC.mail)}E-mail</a>`:""}${r.indirizzo?`<a href="${mapLink(r.indirizzo)}" target="_blank">${I(IC.pin)}Mappa</a>`:""}</div>
- <dl class="kv"><dt>Servizio</dt><dd class="gold">${esc(r.servizio||"—")}</dd><dt>Telefono</dt><dd>${esc(r.telefono||"—")}</dd><dt>E-mail</dt><dd>${esc(r.email||"—")}</dd><dt>Indirizzo</dt><dd>${esc(r.indirizzo||"—")}</dd><dt>Preferisce</dt><dd>${esc(r.contatto||"—")} · ${esc(r.fascia||"")}</dd><dt>Messaggio</dt><dd style="white-space:pre-wrap">${esc(r.messaggio||"—")}</dd></dl>
+ <dl class="kv"><dt>Servizio</dt><dd class="gold">${esc(r.servizio||"—")}</dd><dt>Telefono</dt><dd>${esc(r.telefono||"—")}</dd><dt>E-mail</dt><dd>${esc(r.email||"—")}</dd><dt>Preferisce</dt><dd>${esc(r.contatto||"—")} · ${esc(r.fascia||"")}</dd><dt>Messaggio</dt><dd style="white-space:pre-wrap">${esc(r.messaggio||"—")}</dd></dl>
+ <div id="geoBox"></div>
  ${evs.length?`<div class="lbl">In agenda</div><div class="list" style="margin-bottom:14px">${evs.map(evItem).join("")}</div>`:""}
  <div class="lbl">Stato della richiesta</div><div class="seg" id="rStato">${Object.entries(RSTATI).map(([k,t])=>`<button data-v="${k}" class="${r.stato===k?"on":""}">${t}</button>`).join("")}</div>
  <label class="fld" style="margin-top:12px"><textarea id="rNote" placeholder="Note visibili solo a te">${esc(r.note_interne||"")}</textarea><span>Note interne</span></label>
  <div class="acts"><button class="btn btn-red btn-sm" id="rDel">${I(IC.trash)}Elimina</button><span class="sp"></span><button class="btn btn-ghost" id="rToCli">${I(IC.users)}${S.clients.find(c=>c.request_id===r.id)?"Apri cliente":"Salva come cliente"}</button><button class="btn btn-gold" id="rToEv">${I(IC.cal)}Fissa appuntamento / sopralluogo</button></div>`);
+ drawGeo(r);ensureGeo(r);
  const upd=async patch=>{Object.assign(r,patch);const {error}=await sb.from("bk_requests").update(patch).eq("id",id);if(error)toast("Errore nel salvataggio","bad");badge()};
  if(r.stato==="nuova"){}
  $("#rStato").onclick=e=>{const b=e.target.closest("button");if(!b)return;$$("#rStato button").forEach(x=>x.classList.toggle("on",x===b));upd({stato:b.dataset.v});toast("Richiesta: "+RSTATI[b.dataset.v])};
  $("#rNote").onblur=e=>{if(e.target.value!==(r.note_interne||""))upd({note_interne:e.target.value}).then(()=>toast("Nota salvata"))};
  $("#rDel").onclick=async()=>{if(!confirm("Eliminare definitivamente la richiesta di "+r.nome+"?"))return;await sb.from("bk_requests").delete().eq("id",id);S.reqs=S.reqs.filter(x=>x.id!==id);closeSheet();badge();render();toast("Richiesta eliminata")};
- $("#rToEv").onclick=()=>{const tipo=/sopralluog/i.test(r.servizio||"")||r.indirizzo?"sopralluogo":"appuntamento";if(r.stato==="nuova")upd({stato:"in_gestione"});openEv(null,{tipo,client_id:(S.clients.find(x=>x.request_id===r.id)||{}).id||null,titolo:(r.servizio||"Appuntamento")+" · "+r.nome,cliente:r.nome,telefono:r.telefono,indirizzo:r.indirizzo,note:r.messaggio,request_id:r.id,stato:tipo==="sopralluogo"?"sopralluogo":"da_fare"})};
+ $("#rToEv").onclick=()=>{const tipo=r.sopralluogo||/sopralluog/i.test(r.servizio||"")?"sopralluogo":"appuntamento";if(r.stato==="nuova")upd({stato:"in_gestione"});openEv(null,{tipo,client_id:(S.clients.find(x=>x.request_id===r.id)||{}).id||null,titolo:(r.servizio||"Appuntamento")+" · "+r.nome,cliente:r.nome,telefono:r.telefono,indirizzo:r.indirizzo,note:r.messaggio,request_id:r.id,stato:tipo==="sopralluogo"?"sopralluogo":"da_fare"})};
  $("#rToCli").onclick=async()=>{let c=S.clients.find(x=>x.request_id===r.id);
   if(!c){const {data,error}=await sb.from("bk_clients").insert({nome:r.nome,telefono:r.telefono||null,email:r.email||null,indirizzo:r.indirizzo||null,note:r.messaggio||null,request_id:r.id,stato:"nuovo"}).select().single();if(error)return toast("Errore: riprova","bad");c=data;if(!S.clients.some(x=>x.id===c.id))S.clients.push(c);S.clients.sort((a,b)=>a.nome.localeCompare(b.nome,"it"));toast("👤 <b>"+esc(c.nome)+"</b> salvato nei clienti","gold");if(r.stato==="nuova")upd({stato:"in_gestione"})}
   openCli(c.id)};
