@@ -597,7 +597,7 @@ async function ensureGeo(r,force,addr){
   Object.assign(r,patch);await sb.from("bk_requests").update(patch).eq("id",r.id);
  }catch(e){logErr("Distanza sopralluogo: "+e.message,e.stack,{richiesta:r.id})}
  finally{GEOING.delete(r.id);if($("#sheet").classList.contains("on")&&$("#geoBox")&&$("#geoBox").dataset.id===r.id)drawGeo(r);else if(!$("#sheet").classList.contains("on")&&(S.view==="richieste"||S.view==="home"))render()}}
-const navLink=(r,mode)=>{const o=S.lab&&S.lab.lat?S.lab.lat+","+S.lab.lon:encodeURIComponent(LAB_ADDR);const d=r.lat!=null?r.lat+","+r.lon:encodeURIComponent(r.indirizzo||"");return `https://www.google.com/maps/dir/?api=1&origin=${o}&destination=${d}&travelmode=${mode}`};
+const navLink=(r,mode)=>{const o=S.lab&&S.lab.lat?S.lab.lat+","+S.lab.lon:encodeURIComponent(LAB_ADDR);const full=String(r.indirizzo||"").replace(/\s*\(.*\)\s*$/,"").trim();const d=full?encodeURIComponent(full+", Italia"):r.lat+","+r.lon;return `https://www.google.com/maps/dir/?api=1&origin=${o}&destination=${d}&travelmode=${mode}`};
 function geoTag(r){if(r.distanza_km!=null)return `<span class="tag geo">📍 ${String(r.distanza_km).replace(".",",")} km · 🛵 ${r.tempo_moto_min}′ · 🚗 ${r.tempo_auto_min}′</span>`;if(r.sopralluogo)return `<span class="tag geo">🏠 Sopralluogo</span>`;return ""}
 function drawGeo(r){const b=$("#geoBox");if(!b)return;b.dataset.id=r.id;
  if(!r.sopralluogo&&!r.indirizzo){b.innerHTML="";return}

@@ -319,11 +319,16 @@ footer h4{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(
 .addr-list button{display:block;width:100%;text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);font-size:14.5px;color:var(--ivory)}
 .addr-list button:last-child{border-bottom:0}.addr-list button:hover,.addr-list button.on{background:var(--ink3)}
 .addr-list small{display:block;color:var(--muted);font-size:12.5px}
-.addr-row{display:grid;grid-template-columns:.7fr .8fr 1.5fr;gap:10px}
-.addr-row .civ input{font-weight:600}
+.addr-row{display:grid;grid-template-columns:minmax(96px,.8fr) 1.6fr;gap:10px}
+@media (max-width:760px){.step{gap:8px;padding:10px 10px 0}.stepn{width:24px;height:24px;font-size:13px}}
+.step{display:flex;gap:12px;border:1px solid var(--line);border-radius:12px;padding:12px 12px 0;margin-bottom:12px;background:var(--ink)}
+.stepn{width:28px;height:28px;border-radius:50%;background:var(--gold);color:#1a1408;font-weight:700;display:grid;place-items:center;flex:none;font-size:14px}
+.stepb{flex:1;min-width:0}.steplbl{font-size:13.5px;color:var(--ivory2);margin:3px 0 10px;font-weight:600}
+#stepCiv{opacity:.55;transition:opacity .3s,border-color .3s}#stepCiv.on{opacity:1;border-color:var(--gold)}
+.fld.civ input{font-size:22px;font-weight:700;letter-spacing:.04em;padding-top:24px}
 .fld.need input{border-color:var(--gold);box-shadow:0 0 0 4px rgba(201,162,39,.18);animation:needp 1.2s ease-in-out 3}
 @keyframes needp{50%{box-shadow:0 0 0 8px rgba(201,162,39,.08)}}
-@media (max-width:760px){.addr-row{grid-template-columns:1fr 1fr}.addr-row .fld:last-child{grid-column:1/-1}}
+
 .addr-ok{font-size:14px;margin:-4px 0 10px;min-height:0}
 .addr-ok.good{color:var(--ok)}.addr-ok.bad{color:#e57373}
 .addr-map{display:none;border-radius:12px;overflow:hidden;border:1px solid var(--line);margin-bottom:12px;height:170px}
@@ -518,14 +523,17 @@ footer h4{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(
       <label class="fld"><input name="email" type="email" placeholder=" " autocomplete="email"><span>E-mail</span></label>
       <label class="tog sopTog"><input type="checkbox" name="sopralluogo" id="sopChk"><i></i><span>🏠 Serve un <b>sopralluogo a domicilio</b></span></label>
       <div class="sopbox" id="sopBox">
-        <p class="sophint">Il tecnico verrà a questo indirizzo. <b>1.</b> Scrivi la via e scegli il suggerimento giusto · <b>2.</b> Inserisci il numero civico.</p>
-        <div class="addr-ac"><label class="fld"><input id="addrVia" placeholder=" " autocomplete="off"><span>Via / piazza *</span></label><div class="addr-list" id="addrList"></div></div>
-        <div class="addr-row">
-          <label class="fld civ"><input id="addrCiv" placeholder=" " autocomplete="off" inputmode="text" maxlength="12"><span>Civico *</span></label>
-          <label class="fld"><input id="addrCap" placeholder=" " autocomplete="postal-code" inputmode="numeric" maxlength="5"><span>CAP</span></label>
-          <label class="fld"><input id="addrCity" placeholder=" " autocomplete="address-level2"><span>Città *</span></label>
-        </div>
-        <label class="fld"><input id="addrNote" placeholder=" " autocomplete="off" maxlength="120"><span>Scala, interno, citofono (facoltativo)</span></label>
+        <p class="sophint">Il tecnico verrà a questo indirizzo.</p>
+        <div class="step"><div class="stepn">1</div><div class="stepb">
+          <div class="steplbl">Scrivi la via e scegli il suggerimento</div>
+          <div class="addr-ac"><label class="fld"><input id="addrVia" placeholder=" " autocomplete="off"><span>Via / piazza *</span></label><div class="addr-list" id="addrList"></div></div>
+          <div class="addr-row"><label class="fld"><input id="addrCap" placeholder=" " autocomplete="postal-code" inputmode="numeric" maxlength="5"><span>CAP</span></label><label class="fld"><input id="addrCity" placeholder=" " autocomplete="address-level2"><span>Città *</span></label></div>
+        </div></div>
+        <div class="step" id="stepCiv"><div class="stepn">2</div><div class="stepb">
+          <div class="steplbl">Inserisci il numero civico</div>
+          <label class="fld civ"><input id="addrCiv" placeholder=" " autocomplete="off" inputmode="text" maxlength="12"><span>Numero civico *</span></label>
+          <label class="fld"><input id="addrNote" placeholder=" " autocomplete="off" maxlength="120"><span>Scala, interno, citofono (facoltativo)</span></label>
+        </div></div>
         <div class="addr-ok" id="addrOk"></div>
         <div class="addr-map" id="addrMap"></div>
       </div>
@@ -819,7 +827,7 @@ const streetOf=p=>p.street||(["street","road"].includes(p.type)||p.osm_key==="hi
 function fullAddr(){const via=A("addrVia").value.trim(),civ=A("addrCiv").value.trim(),cap=A("addrCap").value.trim(),city=A("addrCity").value.trim();return [[via,civ].filter(Boolean).join(" "),[cap,city].filter(Boolean).join(" ")].filter(Boolean).join(", ")}
 function showMap(g){const d=.003,bb=[g.lon-d,g.lat-d*.7,g.lon+d,g.lat+d*.7].join(",");$("#addrMap").innerHTML=`<iframe title="Posizione del sopralluogo" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=${bb}&layer=mapnik&marker=${g.lat},${g.lon}"></iframe>`;$("#addrMap").classList.add("on")}
 function status(kind,msg){const ok=$("#addrOk");ok.className="addr-ok "+(kind||"");ok.textContent=msg||""}
-function needCiv(on){A("addrCiv").closest(".fld").classList.toggle("need",on)}
+function needCiv(on){A("addrCiv").closest(".fld").classList.toggle("need",on);if(on)$("#stepCiv").classList.add("on")}
 // ricerca precisa con il civico
 let tCiv;async function locate(){clearTimeout(tCiv);GEO=null;const civ=A("addrCiv").value.trim(),via=A("addrVia").value.trim(),city=A("addrCity").value.trim();
  if(!via||!city){status("","");$("#addrMap").classList.remove("on");return null}
@@ -835,14 +843,14 @@ let tCiv;async function locate(){clearTimeout(tCiv);GEO=null;const civ=A("addrCi
  inp.addEventListener("input",()=>{STREET=null;GEO=null;status("","");$("#addrMap").classList.remove("on");clearTimeout(t);const q=inp.value.trim();if(q.length<3){items=[];draw();return}
   t=setTimeout(async()=>{try{const r=await photon(q,10);const seen=new Set();items=r.map(x=>({street:streetOf(x.p),city:cityOf(x.p),cap:x.p.postcode||"",lat:x.lat,lon:x.lon,p:x.p})).filter(x=>x.street&&x.city).filter(x=>{const k=(x.street+"|"+x.city).toLowerCase();if(seen.has(k))return false;seen.add(k);return true}).slice(0,6);sel=-1;draw()}catch(e){items=[];draw()}},300)});
  inp.addEventListener("keydown",e=>{if(!items.length)return;if(e.key==="ArrowDown"){sel=(sel+1)%items.length;draw();e.preventDefault()}else if(e.key==="ArrowUp"){sel=(sel-1+items.length)%items.length;draw();e.preventDefault()}else if(e.key==="Enter"&&sel>=0){e.preventDefault();pick(items[sel])}});
- const pick=g=>{inp.value=g.street;A("addrCity").value=g.city;A("addrCap").value=g.cap;STREET={lat:g.lat,lon:g.lon};items=[];draw();showMap(STREET);
-  if(A("addrCiv").value.trim())locate();else{needCiv(true);status("bad","Ora inserisci il numero civico ↑");setTimeout(()=>A("addrCiv").focus(),60)}};
+ const pick=g=>{$("#stepCiv").classList.add("on");inp.value=g.street;A("addrCity").value=g.city;A("addrCap").value=g.cap;STREET={lat:g.lat,lon:g.lon};items=[];draw();showMap(STREET);
+  if(A("addrCiv").value.trim())locate();else{needCiv(true);status("bad","Ora inserisci il numero civico ↑");setTimeout(()=>{A("addrCiv").focus();$("#stepCiv").scrollIntoView({behavior:"smooth",block:"center"})},80)}};
  list.addEventListener("pointerdown",e=>{const b=e.target.closest("button");if(!b)return;e.preventDefault();pick(items[+b.dataset.i])});
  inp.addEventListener("blur",()=>setTimeout(()=>{items=[];draw()},180));
  A("addrCiv").addEventListener("input",()=>{GEO=null;clearTimeout(tCiv);tCiv=setTimeout(locate,600)});
  ["addrCap","addrCity"].forEach(id=>A(id).addEventListener("change",()=>{GEO=null;locate()}));
 })();
-function resetAddr(){["addrVia","addrCiv","addrCap","addrCity","addrNote"].forEach(id=>A(id).value="");GEO=null;STREET=null;needCiv(false);status("","");$("#addrMap").classList.remove("on")}
+function resetAddr(){$("#stepCiv").classList.remove("on");["addrVia","addrCiv","addrCap","addrCity","addrNote"].forEach(id=>A(id).value="");GEO=null;STREET=null;needCiv(false);status("","");$("#addrMap").classList.remove("on")}
 
 /* ---------- invio richiesta ---------- */
 const form=$("#reqForm");
