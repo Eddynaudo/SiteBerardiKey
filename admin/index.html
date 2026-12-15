@@ -1020,8 +1020,8 @@ function fonteDi(r){r=r||"";if(!r)return "Diretto / app";if(/google/i.test(r))re
 let liveCh=null;
 function startLive(){
  if(liveCh){showLive();return}
- liveCh=sb.channel("bk-live",{config:{presence:{key:"admin-"+Math.random().toString(36).slice(2)}}});
- liveCh.on("presence",{event:"sync"},showLive)
+ liveCh=sb.channel("bk-online",{config:{presence:{key:"admin-"+Math.random().toString(36).slice(2),enabled:true}}});
+ liveCh.on("presence",{event:"sync"},showLive).on("presence",{event:"join"},showLive).on("presence",{event:"leave"},showLive)
   .on("postgres_changes",{event:"INSERT",schema:"public",table:"bk_visits"},()=>{clearTimeout(trafT);trafT=setTimeout(loadTraffic,800)})
   .subscribe();
  setInterval(()=>{if(S.view==="tecnico")loadTraffic()},60000);
