@@ -301,6 +301,24 @@ body.is-tec .side .brand::after{content:"🛠 TECNICO";font-size:11px;font-weigh
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--knob);box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .35s var(--ease)}
 .sw.on{background:var(--ok)}.sw.on::after{transform:translateX(22px)}
 /* chart */
+.traf{margin-bottom:16px}
+.traf-top{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:16px;align-items:stretch}
+.live{border:1px solid var(--line);border-radius:16px;padding:18px;background:radial-gradient(circle at 20% 0,rgba(63,191,111,.16),transparent 70%),var(--ink);text-align:center;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.live b{font-family:var(--serif);font-size:58px;line-height:1;color:var(--ok);transition:transform .3s}
+.live b.bump{animation:bump .6s}
+.live .lt{display:inline-flex;align-items:center;gap:8px;justify-content:center;font-weight:700;letter-spacing:.08em;font-size:12px;color:var(--ok)}
+.live .dot{width:10px;height:10px;border-radius:50%;background:var(--ok);position:relative}.live .dot::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--ok);animation:ring 1.4s infinite}
+.live small{color:var(--muted);font-size:12.5px}
+.tk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tk div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--ink)}
+.tk b{display:block;font-family:var(--serif);font-size:26px;color:var(--gold2);line-height:1.1}.tk span{font-size:12px;color:var(--muted)}
+.traf-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;margin-top:16px}
+.traf h4{margin:0 0 4px;font-size:14px;color:var(--ivory2)}
+.chart.sm{height:80px;gap:3px}.chart div.now{background:linear-gradient(180deg,var(--ok),#2a8a50)}
+.bar2{display:flex;height:12px;border-radius:8px;overflow:hidden;background:var(--ink4);margin:8px 0 4px}.bar2 i{display:block;height:100%}
+.frow{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;padding:5px 0;border-bottom:1px dashed var(--line)}.frow:last-child{border:0}
+.vrow{font-size:13px;color:var(--muted);padding:4px 0;display:flex;justify-content:space-between;gap:8px}.vrow.new{animation:flash 1.2s}
+@media(max-width:860px){.traf-top,.traf-grid{grid-template-columns:minmax(0,1fr)}.tk{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .chart{display:flex;align-items:flex-end;gap:5px;height:110px;padding-top:10px}
 .chart div{flex:1;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,var(--gold2),var(--gold3));min-height:3px;transform-origin:bottom;animation:grow .9s var(--ease) both;position:relative}
 .chart div:hover::after{content:attr(data-t);position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:11px;background:var(--ink4);padding:2px 6px;border-radius:5px;white-space:nowrap;margin-bottom:4px}
@@ -940,6 +958,12 @@ function vTec(){
  return `<div class="top"><div><h1>Area <span class="gold">Tecnico</span></h1><div class="sub">Stato del sistema ed errori raccolti dal sito, dall'Admin e dal server</div></div><div><button class="btn btn-ghost" id="tRefresh">↻ Aggiorna</button></div></div>
  <div class="hint">🛠 Sei entrato come <b>Tecnico</b>: vedi e puoi usare tutta l'area Admin del titolare, più questa sezione. Gli errori arrivano qui in tempo reale.</div>
  <div class="kpis stag" id="tKpi"><div class="kpi"><b data-n="${open.length}">0</b><span>Errori aperti</span></div><div class="kpi"><b id="kCron">…</b><span>Controllo ogni minuto</span></div><div class="kpi"><b id="kDev">…</b><span>Dispositivi con notifiche</span></div><div class="kpi"><b id="kVer" style="font-size:20px">…</b><span>Versione app</span></div></div>
+ <div class="panel traf"><div class="ph"><div><h3>🌍 Traffico del sito <span class="muted" style="font-size:13px;font-weight:400">· in tempo reale</span></h3></div><a class="btn btn-ghost btn-sm" href="https://www.repettochiavieserrature.it/" target="_blank" rel="noopener">Apri il sito ↗</a></div>
+  <div class="traf-top"><div class="live"><span class="lt"><span class="dot"></span>LIVE</span><b id="liveN">${S.liveN??"…"}</b><span>persone sul sito adesso</span><small id="liveDev"></small></div>
+   <div class="tk" id="tkT">${["Oggi","Ieri","Ultimi 7 giorni","Ultimi 30 giorni","Persone diverse oggi","Ultima ora"].map(t=>`<div><b>…</b><span>${t}</span></div>`).join("")}</div></div>
+  <div class="traf-grid"><div><h4>Visite di oggi, ora per ora</h4><div class="chart sm" id="tHours"></div><h4 style="margin-top:14px">Ultimi 30 giorni</h4><div class="chart sm" id="tDays"></div><div class="muted" style="font-size:12.5px;margin-top:6px" id="tTot"></div></div>
+   <div><h4>Da dove arrivano (30 giorni)</h4><div id="tFonti" class="muted" style="font-size:13px">…</div><h4 style="margin-top:14px">Telefono / computer</h4><div id="tDevs" class="muted" style="font-size:13px">…</div><h4 style="margin-top:14px">Ultime visite</h4><div id="tLast"></div></div></div>
+  <div class="muted" style="font-size:12px;margin-top:12px">«Adesso sul sito» conta tutti i visitatori in modo anonimo. Le visite giornaliere contano solo chi accetta i cookie statistici, quindi i numeri veri sono un po' più alti.</div></div>
  <div class="two">
   <div class="panel"><div class="ph"><div><h3>🐞 Errori</h3><span class="muted" style="font-size:14px">Uguali raggruppati con il numero di volte</span></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-ghost btn-sm" id="tCopyAll">📋 Copia aperti</button><button class="btn btn-ghost btn-sm" id="tTest">🧪 Prova</button></div></div>
    <div class="toolbar"><div class="chips" id="tF">${[["aperti","Aperti"],["risolti","Risolti"],["tutti","Tutti"]].map(([k,t])=>`<button class="chip ${f===k?"on":""}" data-v="${k}">${t}</button>`).join("")}</div><div class="chips" id="tS">${[["tutte","Tutte le fonti"],["sito","🌐 Sito"],["admin","🛠 Admin"],["server","⚙️ Server"]].map(([k,t])=>`<button class="chip ${src===k?"on":""}" data-v="${k}">${t}</button>`).join("")}</div></div>
@@ -960,6 +984,7 @@ bind.tecnico=async()=>{
  $("#tTest").onclick=async()=>{logErr("Errore di prova dall'Admin (pulsante Prova dell'area Tecnico)",new Error("prova").stack,{prova:true});try{await api("test_error")}catch(e){}toast("🧪 Inviati 2 errori di prova (Admin e Server): arrivano tra un attimo")};
  $("#tCopyAll").onclick=()=>copyText(S.errs.filter(e=>!e.resolved).map(errText).join("\n\n————————\n\n")||"Nessun errore aperto");
  $("#tClear")&&($("#tClear").onclick=async()=>{if(!confirm("Eliminare tutti gli errori risolti?"))return;await sb.from("bk_errors").delete().eq("resolved",true);S.errs=S.errs.filter(e=>!e.resolved);render()});
+ loadTraffic();startLive();
  try{const v=(await caches.keys()).find(k=>k.startsWith("bk-"));$("#kVer").textContent=v||"—"}catch(e){$("#kVer").textContent="—"}
  const {data:d,error}=await sb.rpc("bk_diag");if(error||!d){$("#tCounts").textContent="Impossibile leggere lo stato: "+(error&&error.message);return}
  const c=d.conteggi||{};const lab={richieste:"Richieste",richieste_nuove:"Richieste nuove",impegni:"Impegni in agenda",promemoria_in_attesa:"Promemoria in attesa",allegati:"Allegati",clienti:"Clienti",lavori:"Lavori",dispositivi_notifiche:"Dispositivi notifiche",visite_7gg:"Visite (7 giorni)",errori_aperti:"Errori aperti"};
@@ -970,6 +995,44 @@ bind.tecnico=async()=>{
  $("#tAcc").innerHTML=(d.account||[]).map(a=>`<div class="srow"><div class="t"><b>${esc(a.username)}</b> <span class="tag">${a.ruolo==="tecnico"?"🛠 Tecnico":"👑 Titolare"}</span><small>${a.attivo?(a.ultimo_accesso?"Ultimo accesso: "+new Date(a.ultimo_accesso).toLocaleString("it-IT"):"Mai entrato"):"Account non attivo"}</small></div></div>`).join("");$("#tAcc").classList.remove("muted");
  $("#tDev").innerHTML=(d.dispositivi||[]).map(x=>`<div class="srow"><div class="t"><b>${esc(x.utente||"?")}</b><small>${esc(x.ua||"")}<br>Registrato ${new Date(x.creato).toLocaleDateString("it-IT")} · ultimo invio riuscito: ${x.ultimo_invio_ok?new Date(x.ultimo_invio_ok).toLocaleString("it-IT"):"mai"}</small></div></div>`).join("")||"Nessun dispositivo: nessuno ha ancora attivato le notifiche.";$("#tDev").classList.remove("muted");
 };
+/* ---------- traffico del sito (solo Tecnico) ---------- */
+const FONTI_IC={"Google":"🔎","Facebook":"📘","Instagram":"📸","Bing":"🔍","Diretto / app":"🔗","Dal sito stesso":"↩️"};
+const agoTxt=t=>{const m=Math.round((Date.now()-new Date(t))/60000);return m<1?"adesso":m<60?m+" min fa":m<1440?Math.round(m/60)+" h fa":new Date(t).toLocaleDateString("it-IT",{day:"numeric",month:"short"})};
+let trafT=0,lastTop=null;
+async function loadTraffic(){
+ if(S.view!=="tecnico"||!$("#tkT"))return;
+ const {data:d,error}=await sb.rpc("bk_traffic");if(error||!d){$("#tFonti").textContent="Impossibile leggere le visite"+(error?": "+error.message:"");return}
+ const v=[d.oggi,d.ieri,d.sett,d.mese,d.persone_oggi,d.ultima_ora];
+ $$("#tkT b").forEach((b,i)=>{b.textContent=v[i];});
+ const h=d.ore||[],mh=Math.max(1,...h),hr=new Date().getHours();
+ $("#tHours").innerHTML=h.map((n,i)=>`<div class="${i===hr?"now":""}" style="height:${Math.max(3,n/mh*100)}%;animation-delay:${i*.02}s" data-t="ore ${i}: ${n}"></div>`).join("");
+ const g=d.giorni||[],mg=Math.max(1,...g.map(x=>x.n));
+ $("#tDays").innerHTML=g.map((x,i)=>`<div class="${i===g.length-1?"now":""}" style="height:${Math.max(3,x.n/mg*100)}%;animation-delay:${i*.02}s" data-t="${new Date(x.d).toLocaleDateString("it-IT",{day:"numeric",month:"short"})}: ${x.n}"></div>`).join("");
+ $("#tTot").textContent=`${d.totale} visite in totale da quando il sito è online`;
+ const ft=d.fonti||[],tf=ft.reduce((a,x)=>a+x.n,0)||1;
+ $("#tFonti").innerHTML=ft.length?ft.map(x=>`<div class="frow"><span>${FONTI_IC[x.f]||"🌐"} ${esc(x.f)}</span><b>${x.n} <span class="muted" style="font-weight:400">· ${Math.round(x.n/tf*100)}%</span></b></div>`).join(""):"Ancora nessuna visita";$("#tFonti").classList.remove("muted");
+ const mo=d.mobile,de=d.desktop,tt=mo+de||1;
+ $("#tDevs").innerHTML=`<div class="bar2"><i style="width:${mo/tt*100}%;background:var(--gold2)"></i><i style="width:${de/tt*100}%;background:var(--blue)"></i></div><span style="color:var(--gold2)">📱 Telefono ${Math.round(mo/tt*100)}%</span> · <span style="color:var(--blue)">💻 Computer ${Math.round(de/tt*100)}%</span>`;$("#tDevs").classList.remove("muted");
+ const ul=d.ultime||[];const top=ul[0]&&ul[0].at;
+ $("#tLast").innerHTML=ul.map((x,i)=>`<div class="vrow ${i===0&&lastTop&&top!==lastTop?"new":""}"><span>${x.dev==="mobile"?"📱":"💻"} ${esc(fonteDi(x.ref))}</span><span>${agoTxt(x.at)}</span></div>`).join("")||`<div class="vrow">Nessuna visita</div>`;lastTop=top;
+}
+function fonteDi(r){r=r||"";if(!r)return "Diretto / app";if(/google/i.test(r))return "Google";if(/facebook|fb\./i.test(r))return "Facebook";if(/instagram/i.test(r))return "Instagram";if(/repettochiavieserrature/i.test(r))return "Dal sito stesso";try{return new URL(r).hostname.replace(/^www\./,"")}catch(e){return r.slice(0,30)}}
+let liveCh=null;
+function startLive(){
+ if(liveCh){showLive();return}
+ liveCh=sb.channel("bk-live",{config:{presence:{key:"admin-"+Math.random().toString(36).slice(2)}}});
+ liveCh.on("presence",{event:"sync"},showLive)
+  .on("postgres_changes",{event:"INSERT",schema:"public",table:"bk_visits"},()=>{clearTimeout(trafT);trafT=setTimeout(loadTraffic,800)})
+  .subscribe();
+ setInterval(()=>{if(S.view==="tecnico")loadTraffic()},60000);
+}
+function showLive(){
+ if(!liveCh)return;const st=liveCh.presenceState();let n=0,mob=0;
+ for(const k in st){const m=(st[k]||[])[0]||{};if(m.who!=="sito")continue;n++;if(m.dev==="mobile")mob++}
+ const changed=S.liveN!==n;S.liveN=n;const el=$("#liveN");if(!el)return;
+ el.textContent=n;if(changed){el.classList.remove("bump");void el.offsetWidth;el.classList.add("bump")}
+ $("#liveDev").textContent=n?`📱 ${mob} da telefono · 💻 ${n-mob} da computer`:"Nessuno in questo momento";
+}
 function errText(e){return `[${(SRC[e.source]||[,e.source])[1]}] ${e.message}
 Volte: ${e.count} · Prima: ${new Date(e.created_at).toLocaleString("it-IT")} · Ultima: ${new Date(e.last_at).toLocaleString("it-IT")}
 Pagina: ${e.url||"—"} · Utente: ${e.username||"—"}

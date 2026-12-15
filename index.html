@@ -812,7 +812,7 @@ pollStato();
 setInterval(()=>{if(!document.hidden)pollStato()},15000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)pollStato()});
 addEventListener("focus",pollStato);addEventListener("pageshow",e=>{if(e.persisted)pollStato()});
-setTimeout(()=>{import("./admin/supabase.js").then(({createClient})=>{const rt=createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false}});rt.channel("bk-stato").on("broadcast",{event:"stato"},()=>pollStato()).subscribe()}).catch(()=>{})},1200);
+setTimeout(()=>{import("./admin/supabase.js").then(({createClient})=>{const rt=createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false}});rt.channel("bk-stato").on("broadcast",{event:"stato"},()=>pollStato()).subscribe();const lv=rt.channel("bk-live",{config:{presence:{key:"v"+Math.random().toString(36).slice(2)}}});lv.subscribe(st=>{if(st==="SUBSCRIBED")lv.track({who:"sito",dev:innerWidth<760?"mobile":"desktop"})})}).catch(()=>{})},1200);
 // visite: solo con consenso «statistiche»
 function track(){try{let sid=sessionStorage.bkSid||(sessionStorage.bkSid=Math.random().toString(36).slice(2));fetch(SB_URL+"/rest/v1/rpc/bk_track",{method:"POST",headers:H,body:JSON.stringify({p_path:"/",p_ref:document.referrer.slice(0,200),p_sid:sid,p_device:innerWidth<760?"mobile":"desktop"})}).catch(()=>{})}catch(e){}}
 
